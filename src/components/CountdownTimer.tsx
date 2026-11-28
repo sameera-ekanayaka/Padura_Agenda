@@ -1,0 +1,115 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import { Radio } from "lucide-react";
+import { getCountdownParts, type CountdownParts } from "@/lib/time";
+import { t } from "@/lib/i18n";
+import type { Locale } from "@/types/event";
+
+interface CountdownTimerProps {
+  eventDateISO: string;
+  locale: Locale;
+  isRehearsal?: boolean;
+}
+
+export function CountdownTimer({
+  eventDateISO,
+  locale,
+  isRehearsal = false,
+}: CountdownTimerProps) {
+  const copy = t(locale);
+  const headingText = isRehearsal
+    ? copy.rehearsalCountdownHeading
+    : copy.countdownHeading;
+  const liveText = isRehearsal ? copy.rehearsalLiveBadge : copy.showLiveBadge;
+  const [mounted, setMounted] = useState(false);
+  const [parts, setParts] = useState<CountdownParts>(() =>
+    getCountdownParts(eventDateISO)
+  );
+
+  useEffect(() => {
+    setMounted(true);
+    setParts(getCountdownParts(eventDateISO));
+
+    const timer = window.setInterval(() => {
+      setParts(getCountdownParts(eventDateISO));
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, [eventDateISO]);
+
+  if (!mounted) {
+    return (
+      <div className="glass-card mx-auto w-full max-w-md rounded-2xl p-4">
+        <p className="mb-3 text-center text-xs font-semibold uppercase tracking-[0.2em] text-amber-300/80">
+          {headingText}
+        </p>
+        <div className="grid grid-cols-4 gap-2.5">
+          {[copy.days, copy.hours, copy.mins, copy.secs].map((label) => (
+            <div
+              key={label}
+              className="rounded-xl border border-white/10 bg-black/35 px-2 py-3 text-center"
+            >
+              <div className="tabular-nums text-2xl font-bold text-amber-300 sm:text-3xl">
+                --
+              </div>
+              <div className="mt-1 text-[11px] font-medium uppercase tracking-wider text-stone-400">
+                {label}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (parts.isLive) {
+    return (
+      <motion.div
+        initial={{ scale: 0.95, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        className="mx-auto flex w-full max-w-md flex-col items-center justify-center rounded-2xl border border-rose-500/50 bg-rose-950/40 px-6 py-5 shadow-[0_0_35px_rgba(225,29,72,0.28)] backdrop-blur-md"
+      >
+        <div className="inline-flex items-center gap-2.5 rounded-full border border-rose-400/50 bg-rose-500/20 px-4 py-1.5 text-sm font-bold tracking-wide text-rose-200">
+          <span className="relative flex h-3 w-3">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75" />
+            <span className="relative inline-flex h-3 w-3 rounded-full bg-rose-500" />
+          </span>
+          <Radio className="h-4 w-4 text-rose-300" />
+          <span>{liveText}</span>
+        </div>
+      </motion.div>
+    );
+  }
+
+  const units = [
+    { value: parts.days, label: copy.days },
+    { value: parts.hours, label: copy.hours },
+    { value: parts.minutes, label: copy.mins },
+    { value: parts.seconds, label: copy.secs },
+  ];
+
+  return (
+    <div className="glass-card mx-auto w-full max-w-md rounded-2xl p-4 shadow-[0_12px_40px_rgba(0,0,0,0.45)]">
+      <p className="mb-3 text-center text-xs font-semibold uppercase tracking-[0.2em] text-amber-300/85">
+        {headingText}
+      </p>
+      <div className="grid grid-cols-4 gap-2 sm:gap-3">
+        {units.map((unit) => (
+          <div
+            key={unit.label}
+            className="flex flex-col items-center justify-center rounded-xl border border-amber-400/15 bg-black/45 px-2 py-3 shadow-inner"
+          >
+            <span className="tabular-nums text-2xl font-bold tracking-tight text-amber-300 sm:text-3xl">
+              {String(unit.value).padStart(2, "0")}
+            </span>
+            <span className="mt-1 text-[11px] font-medium uppercase tracking-wider text-stone-400">
+              {unit.label}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,171 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: events
+    // Document ID: padura2026 (single-document architecture)
+    // Fields (PaduraEventDoc):
+    //   - eventTitle: string (required, non-empty, <= 200 chars)
+    //   - eventDateISO: string (required, non-empty, <= 64 chars)
+    //   - rehearsalDateISO: string (optional, <= 64 chars)
+    //   - venue: string (required, <= 300 chars)
+    //   - venueSi: string (required, <= 300 chars)
+    //   - taglineSi: string (required, <= 300 chars)
+    //   - mode: string (required, enum: 'live' | 'rehearsal')
+    //   - delayMinutes: number (required, 0..600)
+    //   - announcement: map (required):
+    //       - enabled: bool (required)
+    //       - message: string (required, <= 1000 chars)
+    //       - messageSi: string (optional, <= 1000 chars)
+    //   - items: list (required, <= 100 agenda items)
+    //   - updatedAt: string (optional, <= 64 chars)
+    //
+    // Note: Public attendees read /events/padura2026 without authentication
+    // via onSnapshot; this document must never store PII.
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Explicit committee admin email allowlist (lowercase).
+    // Add additional authorized committee email addresses to this list.
+    // Note: Email/Password accounts created in Firebase Console must have
+    // email_verified enabled (or sign in via Google Sign-In).
+    function allowedAdminEmails() {
+      return [
+        'sameeraekanayaka881@gmail.com'
+      ];
+    }
+
+    function isAuthorizedAdmin() {
+      return isAuthenticated() &&
+             'email' in request.auth.token &&
+             request.auth.token.email is string &&
+             'email_verified' in request.auth.token &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email.lower() in allowedAdminEmails();
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+             request.resource.data[field].size() >= minLen &&
+             request.resource.data[field].size() <= maxLen;
+    }
+
+    function isValidOptionalString(field, minLen, maxLen) {
+      return !(field in request.resource.data) ||
+             (request.resource.data[field] is string &&
+              request.resource.data[field].size() >= minLen &&
+              request.resource.data[field].size() <= maxLen);
+    }
+
+    function isValidList(listVal, maxSize) {
+      return listVal is list && listVal.size() <= maxSize;
+    }
+
+    function isValidMap(mapData, requiredKeys, allowedKeys) {
+      return mapData is map &&
+             mapData.keys().hasAll(requiredKeys) &&
+             mapData.keys().hasOnly(allowedKeys);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidAnnouncement(announcement) {
+      return isValidMap(
+               announcement,
+               ['enabled', 'message'],
+               ['enabled', 'message', 'messageSi']
+             ) &&
+             announcement.enabled is bool &&
+             announcement.message is string &&
+             announcement.message.size() <= 1000 &&
+             (!('messageSi' in announcement) ||
+              (announcement.messageSi is string &&
+               announcement.messageSi.size() <= 1000));
+    }
+
+    function isValidPaduraEventDoc(data) {
+      return hasRequiredFields([
+               'eventTitle',
+               'eventDateISO',
+               'venue',
+               'venueSi',
+               'taglineSi',
+               'mode',
+               'delayMinutes',
+               'announcement',
+               'items'
+             ]) &&
+             hasOnlyAllowedFields([
+               'eventTitle',
+               'eventDateISO',
+               'rehearsalDateISO',
+               'venue',
+               'venueSi',
+               'taglineSi',
+               'mode',
+               'delayMinutes',
+               'announcement',
+               'items',
+               'updatedAt'
+             ]) &&
+             validStringLength('eventTitle', 1, 200) &&
+             validStringLength('eventDateISO', 1, 64) &&
+             isValidOptionalString('rehearsalDateISO', 0, 64) &&
+             validStringLength('venue', 0, 300) &&
+             validStringLength('venueSi', 0, 300) &&
+             validStringLength('taglineSi', 0, 300) &&
+             data.mode is string &&
+             data.mode in ['live', 'rehearsal'] &&
+             data.delayMinutes is number &&
+             data.delayMinutes >= 0 &&
+             data.delayMinutes <= 600 &&
+             isValidAnnouncement(data.announcement) &&
+             isValidList(data.items, 100) &&
+             isValidOptionalString('updatedAt', 0, 64);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /events/padura2026 {
+      // Public attendees read the live event agenda without authentication
+      allow read: if true;
+
+      // Only verified allowlisted committee admins can create or update the schedule
+      allow create, update: if isAuthorizedAdmin() &&
+                               isValidPaduraEventDoc(request.resource.data);
+
+      // Protect the single event document from deletion
+      allow delete: if false;
+    }
+
+    // Default deny all other collections and paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
