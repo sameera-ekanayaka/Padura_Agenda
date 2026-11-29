@@ -69,12 +69,12 @@ export function IntroLoader({ tagline }: IntroLoaderProps) {
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, scale: 1.03 }}
           transition={{ duration: 0.55, ease: "easeInOut" }}
-          className="fixed inset-0 z-50 flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-[#0b0408] px-6 text-center"
+          className="fixed inset-0 z-50 flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-[#fbf6ef] px-6 text-center dark:bg-[#0b0408]"
         >
           {/* Warm theatrical spotlight backdrop */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(245,158,11,0.16),rgba(136,19,55,0.12)_38%,transparent_72%)]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(245,158,11,0.18),rgba(190,18,60,0.06)_40%,transparent_72%)] dark:bg-[radial-gradient(circle_at_50%_42%,rgba(245,158,11,0.16),rgba(136,19,55,0.12)_38%,transparent_72%)]"
           />
 
           <motion.div
@@ -90,15 +90,15 @@ export function IntroLoader({ tagline }: IntroLoaderProps) {
               initial={{ opacity: 0, scale: 0.92 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.45 }}
-              className="h-auto w-[190px] drop-shadow-[0_0_26px_rgba(245,158,11,0.4)] sm:w-[240px]"
+              className="h-auto w-[190px] drop-shadow-[0_8px_22px_rgba(180,83,9,0.28)] dark:drop-shadow-[0_0_26px_rgba(245,158,11,0.4)] sm:w-[240px]"
             />
 
             {/* Typewriter Sinhala tagline */}
             <p
               aria-label={config.ariaLabel}
-              className="min-h-[3.75rem] text-lg font-medium leading-relaxed text-amber-200 sm:text-2xl"
+              className="min-h-[3.75rem] text-lg font-medium leading-relaxed text-amber-900 dark:text-amber-200 sm:text-2xl"
             >
-              <span aria-hidden="true" className="font-sans text-amber-300/80">
+              <span aria-hidden="true" className="font-sans text-amber-700/75 dark:text-amber-300/80">
                 “
               </span>
               <span
@@ -109,10 +109,10 @@ export function IntroLoader({ tagline }: IntroLoaderProps) {
               </span>
               <span
                 aria-hidden="true"
-                className="ml-0.5 inline-block h-[1.1em] w-[2px] translate-y-[2px] animate-pulse bg-amber-400 shadow-[0_0_8px_#fbbf24]"
+                className="ml-0.5 inline-block h-[1.1em] w-[2px] translate-y-[2px] animate-pulse bg-amber-600 shadow-[0_0_8px_#d97706] dark:bg-amber-400 dark:shadow-[0_0_8px_#fbbf24]"
               />
               {count >= config.tokens.length && (
-                <span aria-hidden="true" className="font-sans text-amber-300/80">
+                <span aria-hidden="true" className="font-sans text-amber-700/75 dark:text-amber-300/80">
                   ”
                 </span>
               )}

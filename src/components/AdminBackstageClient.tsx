@@ -412,7 +412,7 @@ export default function AdminBackstagePage() {
     return (
       <div className="relative flex min-h-dvh items-center justify-center p-4">
         <StageBackground intense={false} />
-        <div className="glass-card rounded-2xl px-6 py-5 text-sm text-stone-300">
+        <div className="glass-card rounded-2xl px-6 py-5 text-sm text-stone-700 dark:text-stone-300">
           Verifying backstage access...
         </div>
       </div>
@@ -433,21 +433,21 @@ export default function AdminBackstagePage() {
             className="glass-card w-full space-y-5 rounded-3xl p-6 shadow-2xl"
           >
             <div className="space-y-1.5 text-center">
-              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-400/35 bg-amber-400/15 text-amber-300 shadow-[0_0_24px_rgba(251,191,36,0.2)]">
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-600/30 bg-amber-100 text-amber-800 shadow-sm dark:border-amber-400/35 dark:bg-amber-400/15 dark:text-amber-300 dark:shadow-[0_0_24px_rgba(251,191,36,0.2)]">
                 <KeyRound className="h-6 w-6" />
               </div>
-              <h1 className="text-xl font-bold text-stone-50">
+              <h1 className="text-xl font-bold text-stone-900 dark:text-stone-50">
                 Backstage PIN Required
               </h1>
-              <p className="text-xs text-stone-400">
+              <p className="text-xs text-stone-600 dark:text-stone-400">
                 This area is restricted to the Padura 2026 organizing committee.
                 Enter the backstage security PIN to continue.
               </p>
             </div>
 
             {usingDefaultPin && (
-              <div className="flex items-start gap-2 rounded-xl border border-amber-400/30 bg-amber-950/35 px-3.5 py-2.5 text-[11px] text-amber-200">
-                <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+              <div className="flex items-start gap-2 rounded-xl border border-amber-600/30 bg-amber-50 px-3.5 py-2.5 text-[11px] text-amber-900 dark:border-amber-400/30 dark:bg-amber-950/35 dark:text-amber-200">
+                <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-400" />
                 <span>
                   Using default dev PIN (<code className="font-bold">2026</code>
                   ). Set <code className="font-bold">ADMIN_PIN</code> in{" "}
@@ -459,7 +459,7 @@ export default function AdminBackstagePage() {
             {pinError && (
               <div
                 role="alert"
-                className="rounded-xl border border-rose-500/45 bg-rose-950/55 px-3.5 py-2.5 text-xs font-medium text-rose-200"
+                className="rounded-xl border border-rose-500/45 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800 dark:bg-rose-950/55 dark:text-rose-200"
               >
                 {pinError}
               </div>
@@ -468,7 +468,7 @@ export default function AdminBackstagePage() {
             <div>
               <label
                 htmlFor="backstage-pin"
-                className="mb-1.5 block text-xs font-medium text-stone-300"
+                className="mb-1.5 block text-xs font-medium text-stone-700 dark:text-stone-300"
               >
                 Security PIN
               </label>
@@ -483,13 +483,13 @@ export default function AdminBackstagePage() {
                   value={pinInput}
                   onChange={(e) => setPinInput(e.target.value)}
                   placeholder="Enter backstage PIN"
-                  className="tabular-nums min-h-[48px] w-full rounded-xl border border-white/15 bg-black/50 pl-4 pr-12 text-center text-lg font-bold tracking-[0.35em] text-amber-200 placeholder:text-xs placeholder:font-normal placeholder:tracking-normal placeholder:text-stone-500 outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20"
+                  className="tabular-nums min-h-[48px] w-full rounded-xl border border-amber-900/20 bg-white pl-4 pr-12 text-center text-lg font-bold tracking-[0.35em] text-amber-900 placeholder:text-xs placeholder:font-normal placeholder:tracking-normal placeholder:text-stone-400 outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20 dark:border-white/15 dark:bg-black/50 dark:text-amber-200 dark:placeholder:text-stone-500 dark:focus:border-amber-400 dark:focus:ring-amber-400/20"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPin((prev) => !prev)}
                   aria-label={showPin ? "Hide PIN" : "Show PIN"}
-                  className="absolute right-1.5 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-stone-400 hover:bg-white/10 hover:text-stone-200"
+                  className="absolute right-1.5 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100 hover:text-stone-800 dark:text-stone-400 dark:hover:bg-white/10 dark:hover:text-stone-200"
                 >
                   {showPin ? (
                     <EyeOff className="h-4 w-4" />
@@ -503,7 +503,7 @@ export default function AdminBackstagePage() {
             <button
               type="submit"
               disabled={pinBusy || !pinInput.trim()}
-              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-amber-400 text-sm font-bold text-stone-950 shadow-[0_8px_24px_rgba(251,191,36,0.28)] transition hover:bg-amber-300 disabled:opacity-50"
+              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-amber-500 text-sm font-bold text-white shadow-[0_8px_24px_rgba(245,158,11,0.28)] transition hover:bg-amber-600 disabled:opacity-50 dark:bg-amber-400 dark:text-stone-950 dark:hover:bg-amber-300"
             >
               <Lock className="h-4 w-4" />
               <span>{pinBusy ? "Verifying..." : "Unlock Backstage"}</span>
@@ -522,7 +522,7 @@ export default function AdminBackstagePage() {
         rightSlot={
           <>
             {saving && (
-              <span className="hidden text-xs font-medium text-amber-300 sm:inline">
+              <span className="hidden text-xs font-medium text-amber-800 dark:text-amber-300 sm:inline">
                 Saving...
               </span>
             )}
@@ -531,9 +531,9 @@ export default function AdminBackstagePage() {
               onClick={handleLockPin}
               title="Lock Backstage PIN"
               aria-label="Lock Backstage PIN"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-3 text-xs font-medium text-stone-300 hover:border-amber-400/40 hover:text-amber-200"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-amber-900/15 bg-white/85 px-3 text-xs font-medium text-stone-700 shadow-sm hover:border-amber-600/40 hover:text-amber-800 dark:border-white/15 dark:bg-white/[0.05] dark:text-stone-300 dark:shadow-none dark:hover:border-amber-400/40 dark:hover:text-amber-200"
             >
-              <Lock className="h-3.5 w-3.5 text-amber-400" />
+              <Lock className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
               <span className="hidden sm:inline">Lock</span>
             </button>
           </>
@@ -542,7 +542,7 @@ export default function AdminBackstagePage() {
 
       {/* Toast notification */}
       {toast && (
-        <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-full border border-amber-400/50 bg-[#1a0a12]/95 px-4 py-2 text-xs font-semibold text-amber-200 shadow-xl backdrop-blur-md">
+        <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-full border border-amber-600/40 bg-white/95 px-4 py-2 text-xs font-semibold text-amber-900 shadow-xl backdrop-blur-md dark:border-amber-400/50 dark:bg-[#1a0a12]/95 dark:text-amber-200">
           {toast}
         </div>
       )}
@@ -550,32 +550,31 @@ export default function AdminBackstagePage() {
       <main className="mx-auto w-full max-w-3xl space-y-6 px-4 pt-5">
         {/* Setup / Demo / Unseeded Firestore Alerts */}
         {isDemoMode && (
-          <div className="flex items-start gap-2.5 rounded-2xl border border-amber-400/40 bg-amber-950/40 p-4 text-xs text-amber-100">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+          <div className="flex items-start gap-2.5 rounded-2xl border border-amber-600/35 bg-amber-50 p-4 text-xs text-amber-950 dark:border-amber-400/40 dark:bg-amber-950/40 dark:text-amber-100">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" />
             <div className="space-y-1">
               <p className="font-bold">
                 Local Preview Mode (Firebase not configured)
               </p>
-              <p className="text-amber-200/80">
+              <p className="text-amber-900/80 dark:text-amber-200/80">
                 Changes save to your browser&apos;s localStorage so you can test{" "}
-                <code className="rounded bg-black/40 px-1">/admin</code> and{" "}
-                <code className="rounded bg-black/40 px-1">/agenda</code> right
-                now. Add <code className="rounded bg-black/40 px-1">.env.local</code>{" "}
-                Firebase credentials for live multi-device sync and Auth
-                protection.
+                <code className="rounded bg-amber-200/60 px-1 dark:bg-black/40">backstage</code> and{" "}
+                <code className="rounded bg-amber-200/60 px-1 dark:bg-black/40">/agenda</code> right
+                now. Add <code className="rounded bg-amber-200/60 px-1 dark:bg-black/40">.env.local</code>{" "}
+                Firebase credentials for live multi-device sync.
               </p>
             </div>
           </div>
         )}
 
         {configured && !docExistsInFirestore && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cyan-400/40 bg-cyan-950/35 p-4 text-xs text-cyan-100">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cyan-600/35 bg-cyan-50 p-4 text-xs text-cyan-950 dark:border-cyan-400/40 dark:bg-cyan-950/35 dark:text-cyan-100">
             <div className="flex items-start gap-2.5">
-              <Database className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
+              <Database className="mt-0.5 h-4 w-4 shrink-0 text-cyan-700 dark:text-cyan-300" />
               <div>
                 <p className="font-bold">Firestore document not created yet</p>
-                <p className="text-cyan-200/80">
-                  Initialize <code className="rounded bg-black/40 px-1">events/padura2026</code>{" "}
+                <p className="text-cyan-900/80 dark:text-cyan-200/80">
+                  Initialize <code className="rounded bg-cyan-200/60 px-1 dark:bg-black/40">events/padura2026</code>{" "}
                   with the starter schedule so attendees see live updates.
                 </p>
               </div>
@@ -583,7 +582,7 @@ export default function AdminBackstagePage() {
             <button
               type="button"
               onClick={handleSeedDefault}
-              className="min-h-[44px] rounded-xl bg-cyan-400 px-4 text-xs font-bold text-stone-950 hover:bg-cyan-300"
+              className="min-h-[44px] rounded-xl bg-cyan-600 px-4 text-xs font-bold text-white hover:bg-cyan-700 dark:bg-cyan-400 dark:text-stone-950 dark:hover:bg-cyan-300"
             >
               Seed Sample Schedule
             </button>
@@ -593,15 +592,15 @@ export default function AdminBackstagePage() {
         {/* Mode Switcher & Reset */}
         <section className="glass-card space-y-3 rounded-2xl p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-300">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-800 dark:text-amber-300">
               Show Mode &amp; Reset
             </h2>
             <button
               type="button"
               onClick={handleResetAllUpcoming}
               className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 text-xs font-semibold transition ${confirmReset
-                ? "border-rose-400 bg-rose-500/25 text-rose-100"
-                : "border-white/15 bg-white/[0.05] text-stone-200 hover:border-rose-400/40"
+                ? "border-rose-500 bg-rose-100 text-rose-900 dark:border-rose-400 dark:bg-rose-500/25 dark:text-rose-100"
+                : "border-stone-300 bg-white text-stone-700 hover:border-rose-400/60 dark:border-white/15 dark:bg-white/[0.05] dark:text-stone-200 dark:hover:border-rose-400/40"
                 }`}
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -618,8 +617,8 @@ export default function AdminBackstagePage() {
               type="button"
               onClick={() => handleModeToggle("live")}
               className={`flex min-h-[48px] items-center justify-center gap-2 rounded-xl border text-sm font-bold transition ${event.mode === "live"
-                ? "border-rose-400/70 bg-rose-500/20 text-rose-100 shadow-[0_0_20px_rgba(225,29,72,0.2)]"
-                : "border-white/10 bg-black/30 text-stone-400 hover:text-stone-200"
+                ? "border-rose-500/60 bg-rose-50 text-rose-900 shadow-sm dark:border-rose-400/70 dark:bg-rose-500/20 dark:text-rose-100 dark:shadow-[0_0_20px_rgba(225,29,72,0.2)]"
+                : "border-stone-300 bg-white/70 text-stone-600 hover:text-stone-900 dark:border-white/10 dark:bg-black/30 dark:text-stone-400 dark:hover:text-stone-200"
                 }`}
             >
               <Radio className="h-4 w-4" />
@@ -630,8 +629,8 @@ export default function AdminBackstagePage() {
               type="button"
               onClick={() => handleModeToggle("rehearsal")}
               className={`flex min-h-[48px] items-center justify-center gap-2 rounded-xl border text-sm font-bold transition ${event.mode === "rehearsal"
-                ? "border-amber-400/70 bg-amber-400/20 text-amber-100 shadow-[0_0_20px_rgba(251,191,36,0.16)]"
-                : "border-white/10 bg-black/30 text-stone-400 hover:text-stone-200"
+                ? "border-amber-600/55 bg-amber-100 text-amber-950 shadow-sm dark:border-amber-400/70 dark:bg-amber-400/20 dark:text-amber-100 dark:shadow-[0_0_20px_rgba(251,191,36,0.16)]"
+                : "border-stone-300 bg-white/70 text-stone-600 hover:text-stone-900 dark:border-white/10 dark:bg-black/30 dark:text-stone-400 dark:hover:text-stone-200"
                 }`}
             >
               <Wrench className="h-4 w-4" />
@@ -642,10 +641,10 @@ export default function AdminBackstagePage() {
           {event.mode === "rehearsal" && (
             <form
               onSubmit={handleSaveRehearsalDate}
-              className="mt-2 space-y-2.5 rounded-xl border border-amber-400/35 bg-amber-950/25 p-3.5"
+              className="mt-2 space-y-2.5 rounded-xl border border-amber-600/30 bg-amber-50/80 p-3.5 dark:border-amber-400/35 dark:bg-amber-950/25"
             >
-              <div className="flex items-center gap-2 text-xs font-semibold text-amber-200">
-                <Calendar className="h-4 w-4 text-amber-400" />
+              <div className="flex items-center gap-2 text-xs font-semibold text-amber-900 dark:text-amber-200">
+                <Calendar className="h-4 w-4 text-amber-700 dark:text-amber-400" />
                 <span>Rehearsal Date, Time &amp; Location (Shown on Landing Page)</span>
               </div>
               <div className="grid gap-2 sm:grid-cols-2">
@@ -655,7 +654,7 @@ export default function AdminBackstagePage() {
                   required
                   value={rehearsalDateLocal}
                   onChange={(e) => setRehearsalDateLocal(e.target.value)}
-                  className="tabular-nums min-h-[44px] w-full rounded-xl border border-white/15 bg-black/50 px-3 text-sm text-stone-100 outline-none focus:border-amber-400 [color-scheme:dark]"
+                  className="tabular-nums min-h-[44px] w-full rounded-xl border border-amber-900/20 bg-white px-3 text-sm text-stone-900 outline-none focus:border-amber-600 dark:border-white/15 dark:bg-black/50 dark:text-stone-100 dark:focus:border-amber-400 dark:[color-scheme:dark]"
                 />
                 <input
                   id="rehearsal-venue"
@@ -664,12 +663,12 @@ export default function AdminBackstagePage() {
                   value={rehearsalVenue}
                   onChange={(e) => setRehearsalVenue(e.target.value)}
                   placeholder="A7 Building"
-                  className="min-h-[44px] w-full rounded-xl border border-white/15 bg-black/50 px-3 text-sm text-stone-100 outline-none focus:border-amber-400"
+                  className="min-h-[44px] w-full rounded-xl border border-amber-900/20 bg-white px-3 text-sm text-stone-900 outline-none focus:border-amber-600 dark:border-white/15 dark:bg-black/50 dark:text-stone-100 dark:focus:border-amber-400"
                 />
               </div>
               <button
                 type="submit"
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-amber-400 px-4 text-xs font-bold text-stone-950 transition hover:bg-amber-300 active:scale-[0.98]"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-4 text-xs font-bold text-white transition hover:bg-amber-600 active:scale-[0.98] dark:bg-amber-400 dark:text-stone-950 dark:hover:bg-amber-300"
               >
                 <Check className="h-4 w-4" />
                 <span>Save Rehearsal Details</span>
@@ -681,14 +680,16 @@ export default function AdminBackstagePage() {
         {/* 1-Tap Stage Controls */}
         <section className="glass-card space-y-4 rounded-2xl p-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-300">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-800 dark:text-amber-300">
               1-Tap Stage Controls
             </h2>
-            <span className="tabular-nums text-xs font-semibold text-stone-300">
+            <span className="tabular-nums text-xs font-semibold text-stone-700 dark:text-stone-300">
               Delay:{" "}
               <span
                 className={
-                  event.delayMinutes > 0 ? "text-orange-300" : "text-emerald-300"
+                  event.delayMinutes > 0
+                    ? "text-orange-700 dark:text-orange-300"
+                    : "text-emerald-700 dark:text-emerald-300"
                 }
               >
                 {event.delayMinutes > 0
@@ -700,22 +701,22 @@ export default function AdminBackstagePage() {
 
           {/* Current vs Next summary */}
           <div className="grid gap-2.5 sm:grid-cols-2">
-            <div className="rounded-xl border border-rose-500/35 bg-rose-950/30 p-3">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-rose-300">
+            <div className="rounded-xl border border-rose-500/35 bg-rose-50/90 p-3 dark:bg-rose-950/30">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300">
                 Currently On Stage
               </div>
-              <div className="mt-1 truncate text-sm font-semibold text-stone-100">
+              <div className="mt-1 truncate text-sm font-semibold text-stone-900 dark:text-stone-100">
                 {currentOngoing
                   ? `#${currentOngoing.order} ${currentOngoing.title}`
                   : "None (Standby / Intermission)"}
               </div>
             </div>
 
-            <div className="rounded-xl border border-amber-400/30 bg-amber-950/25 p-3">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+            <div className="rounded-xl border border-amber-600/30 bg-amber-50/90 p-3 dark:border-amber-400/30 dark:bg-amber-950/25">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
                 Up Next
               </div>
-              <div className="mt-1 truncate text-sm font-semibold text-stone-100">
+              <div className="mt-1 truncate text-sm font-semibold text-stone-900 dark:text-stone-100">
                 {nextUpcoming
                   ? `#${nextUpcoming.order} ${nextUpcoming.title}`
                   : "End of Lineup"}
@@ -739,37 +740,37 @@ export default function AdminBackstagePage() {
             <button
               type="button"
               onClick={handleStepBack}
-              className="flex min-h-[56px] items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[0.06] px-4 text-sm font-bold text-stone-100 transition hover:border-amber-400/40 active:scale-[0.98]"
+              className="flex min-h-[56px] items-center justify-center gap-2 rounded-2xl border border-stone-300 bg-white px-4 text-sm font-bold text-stone-800 transition hover:border-amber-600/40 active:scale-[0.98] dark:border-white/15 dark:bg-white/[0.06] dark:text-stone-100 dark:hover:border-amber-400/40"
             >
-              <Undo2 className="h-4 w-4 text-amber-300" />
+              <Undo2 className="h-4 w-4 text-amber-700 dark:text-amber-300" />
               <span>Step Back</span>
             </button>
           </div>
 
           {/* Delay Shifter */}
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="mr-1 flex items-center gap-1 text-xs font-medium text-stone-400">
-              <Clock className="h-3.5 w-3.5 text-amber-400" />
+            <span className="mr-1 flex items-center gap-1 text-xs font-medium text-stone-600 dark:text-stone-400">
+              <Clock className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
               Shift Schedule:
             </span>
             <button
               type="button"
               onClick={() => handleDelayShift(5)}
-              className="min-h-[44px] rounded-xl border border-orange-400/35 bg-orange-500/15 px-4 text-xs font-bold text-orange-200 hover:bg-orange-500/25 active:scale-[0.97]"
+              className="min-h-[44px] rounded-xl border border-orange-500/40 bg-orange-100 px-4 text-xs font-bold text-orange-900 hover:bg-orange-200/80 active:scale-[0.97] dark:border-orange-400/35 dark:bg-orange-500/15 dark:text-orange-200 dark:hover:bg-orange-500/25"
             >
               +5m
             </button>
             <button
               type="button"
               onClick={() => handleDelayShift(10)}
-              className="min-h-[44px] rounded-xl border border-orange-400/35 bg-orange-500/15 px-4 text-xs font-bold text-orange-200 hover:bg-orange-500/25 active:scale-[0.97]"
+              className="min-h-[44px] rounded-xl border border-orange-500/40 bg-orange-100 px-4 text-xs font-bold text-orange-900 hover:bg-orange-200/80 active:scale-[0.97] dark:border-orange-400/35 dark:bg-orange-500/15 dark:text-orange-200 dark:hover:bg-orange-500/25"
             >
               +10m
             </button>
             <button
               type="button"
               onClick={() => handleDelayShift("clear")}
-              className="min-h-[44px] rounded-xl border border-white/15 bg-white/[0.05] px-4 text-xs font-semibold text-stone-300 hover:bg-white/10 active:scale-[0.97]"
+              className="min-h-[44px] rounded-xl border border-stone-300 bg-white px-4 text-xs font-semibold text-stone-700 hover:bg-stone-100 active:scale-[0.97] dark:border-white/15 dark:bg-white/[0.05] dark:text-stone-300 dark:hover:bg-white/10"
             >
               Clear
             </button>
@@ -779,13 +780,13 @@ export default function AdminBackstagePage() {
         {/* Lineup Manager */}
         <section className="glass-card space-y-4 rounded-2xl p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-300">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-800 dark:text-amber-300">
               Lineup Manager ({sortedItems.length} items)
             </h2>
             <button
               type="button"
               onClick={() => setShowAddForm((prev) => !prev)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-amber-400 px-3.5 text-xs font-bold text-stone-950 hover:bg-amber-300"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 text-xs font-bold text-white hover:bg-amber-600 dark:bg-amber-400 dark:text-stone-950 dark:hover:bg-amber-300"
             >
               <Plus className="h-4 w-4" />
               <span>{showAddForm ? "Close Form" : "Add Act"}</span>
@@ -795,11 +796,11 @@ export default function AdminBackstagePage() {
           {showAddForm && (
             <form
               onSubmit={handleAddItem}
-              className="space-y-3 rounded-2xl border border-amber-400/30 bg-black/40 p-4"
+              className="space-y-3 rounded-2xl border border-amber-600/25 bg-amber-50/70 p-4 dark:border-amber-400/30 dark:bg-black/40"
             >
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs text-stone-400">
+                  <label className="mb-1 block text-xs text-stone-600 dark:text-stone-400">
                     Act Title (English or සිංහල) *
                   </label>
                   <input
@@ -808,11 +809,11 @@ export default function AdminBackstagePage() {
                     value={newTitle}
                     onChange={(e) => setNewTitle(e.target.value)}
                     placeholder="e.g., Solo Violin Recital or ඒකල වයලීන වාදනය"
-                    className="min-h-[44px] w-full rounded-xl border border-white/15 bg-black/50 px-3 text-sm text-stone-100 outline-none focus:border-amber-400"
+                    className="min-h-[44px] w-full rounded-xl border border-amber-900/20 bg-white px-3 text-sm text-stone-900 outline-none focus:border-amber-600 dark:border-white/15 dark:bg-black/50 dark:text-stone-100 dark:focus:border-amber-400"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-stone-400">
+                  <label className="mb-1 block text-xs text-stone-600 dark:text-stone-400">
                     Performers *
                   </label>
                   <input
@@ -821,12 +822,12 @@ export default function AdminBackstagePage() {
                     value={newPerformers}
                     onChange={(e) => setNewPerformers(e.target.value)}
                     placeholder="e.g., 2nd Year Music Crew"
-                    className="min-h-[44px] w-full rounded-xl border border-white/15 bg-black/50 px-3 text-sm text-stone-100 outline-none focus:border-amber-400"
+                    className="min-h-[44px] w-full rounded-xl border border-amber-900/20 bg-white px-3 text-sm text-stone-900 outline-none focus:border-amber-600 dark:border-white/15 dark:bg-black/50 dark:text-stone-100 dark:focus:border-amber-400"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="mb-1 block text-xs text-stone-400">
+                    <label className="mb-1 block text-xs text-stone-600 dark:text-stone-400">
                       Category
                     </label>
                     <select
@@ -834,7 +835,7 @@ export default function AdminBackstagePage() {
                       onChange={(e) =>
                         setNewCategory(e.target.value as ItemCategory)
                       }
-                      className="min-h-[44px] w-full rounded-xl border border-white/15 bg-[#12070d] px-3 text-sm text-stone-100 outline-none focus:border-amber-400"
+                      className="min-h-[44px] w-full rounded-xl border border-amber-900/20 bg-white px-3 text-sm text-stone-900 outline-none focus:border-amber-600 dark:border-white/15 dark:bg-[#12070d] dark:text-stone-100 dark:focus:border-amber-400"
                     >
                       {CATEGORIES.map((cat) => (
                         <option key={cat} value={cat}>
@@ -844,7 +845,7 @@ export default function AdminBackstagePage() {
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs text-stone-400">
+                    <label className="mb-1 block text-xs text-stone-600 dark:text-stone-400">
                       Planned Time (24h)
                     </label>
                     <input
@@ -852,14 +853,14 @@ export default function AdminBackstagePage() {
                       required
                       value={newTime}
                       onChange={(e) => setNewTime(e.target.value)}
-                      className="tabular-nums min-h-[44px] w-full rounded-xl border border-white/15 bg-black/50 px-3 text-sm text-stone-100 outline-none focus:border-amber-400"
+                      className="tabular-nums min-h-[44px] w-full rounded-xl border border-amber-900/20 bg-white px-3 text-sm text-stone-900 outline-none focus:border-amber-600 dark:border-white/15 dark:bg-black/50 dark:text-stone-100 dark:focus:border-amber-400"
                     />
                   </div>
                 </div>
               </div>
 
               <div>
-                <label className="mb-1 block text-xs text-stone-400">
+                <label className="mb-1 block text-xs text-stone-600 dark:text-stone-400">
                   Stage Notes (mics, props, lighting)
                 </label>
                 <textarea
@@ -867,13 +868,13 @@ export default function AdminBackstagePage() {
                   value={newNotes}
                   onChange={(e) => setNewNotes(e.target.value)}
                   placeholder="Optional backstage/FOH cue notes..."
-                  className="w-full rounded-xl border border-white/15 bg-black/50 p-3 text-sm text-stone-100 outline-none focus:border-amber-400"
+                  className="w-full rounded-xl border border-amber-900/20 bg-white p-3 text-sm text-stone-900 outline-none focus:border-amber-600 dark:border-white/15 dark:bg-black/50 dark:text-stone-100 dark:focus:border-amber-400"
                 />
               </div>
 
               <button
                 type="submit"
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-amber-400 px-5 text-xs font-bold text-stone-950 hover:bg-amber-300"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-amber-500 px-5 text-xs font-bold text-white hover:bg-amber-600 dark:bg-amber-400 dark:text-stone-950 dark:hover:bg-amber-300"
               >
                 <Check className="h-4 w-4" />
                 <span>Add to Lineup</span>
@@ -887,38 +888,38 @@ export default function AdminBackstagePage() {
               <div
                 key={item.id}
                 className={`flex flex-col gap-3 rounded-xl border p-3 sm:flex-row sm:items-center sm:justify-between ${item.status === "ongoing"
-                  ? "border-rose-500/50 bg-rose-950/30"
-                  : "border-white/10 bg-black/30"
+                  ? "border-rose-500/45 bg-rose-50/90 dark:border-rose-500/50 dark:bg-rose-950/30"
+                  : "border-amber-900/12 bg-white/80 dark:border-white/10 dark:bg-black/30"
                   }`}
               >
                 <div className="min-w-0 flex-1 space-y-0.5">
                   <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className="tabular-nums font-bold text-amber-300">
+                    <span className="tabular-nums font-bold text-amber-800 dark:text-amber-300">
                       #{String(item.order).padStart(2, "0")}
                     </span>
-                    <span className="tabular-nums text-stone-300">
+                    <span className="tabular-nums text-stone-700 dark:text-stone-300">
                       {formatAdjustedTime(item.plannedTime, event.delayMinutes)}
                     </span>
-                    <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-stone-300">
+                    <span className="rounded bg-stone-200/80 px-1.5 py-0.5 text-[10px] text-stone-700 dark:bg-white/10 dark:text-stone-300">
                       {item.category}
                     </span>
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${item.status === "ongoing"
-                        ? "bg-rose-500/25 text-rose-200"
+                        ? "bg-rose-500/15 text-rose-800 dark:bg-rose-500/25 dark:text-rose-200"
                         : item.status === "delayed"
-                          ? "bg-orange-500/25 text-orange-200"
+                          ? "bg-orange-500/15 text-orange-900 dark:bg-orange-500/25 dark:text-orange-200"
                           : item.status === "previous"
-                            ? "bg-white/10 text-stone-400"
-                            : "bg-amber-400/15 text-amber-200"
+                            ? "bg-stone-200 text-stone-600 dark:bg-white/10 dark:text-stone-400"
+                            : "bg-amber-500/15 text-amber-900 dark:bg-amber-400/15 dark:text-amber-200"
                         }`}
                     >
                       {item.status}
                     </span>
                   </div>
-                  <p className="truncate text-sm font-semibold text-stone-100">
+                  <p className="truncate text-sm font-semibold text-stone-900 dark:text-stone-100">
                     {item.title}
                   </p>
-                  <p className="truncate text-xs text-stone-400">
+                  <p className="truncate text-xs text-stone-600 dark:text-stone-400">
                     {item.performers}
                   </p>
                 </div>
@@ -931,7 +932,7 @@ export default function AdminBackstagePage() {
                     onChange={(e) =>
                       handleSetItemStatus(item.id, e.target.value as ItemStatus)
                     }
-                    className="min-h-[40px] rounded-lg border border-white/15 bg-[#12070d] px-2 text-xs text-stone-200 outline-none focus:border-amber-400"
+                    className="min-h-[40px] rounded-lg border border-amber-900/15 bg-white px-2 text-xs text-stone-800 outline-none focus:border-amber-600 dark:border-white/15 dark:bg-[#12070d] dark:text-stone-200 dark:focus:border-amber-400"
                   >
                     <option value="upcoming">Upcoming</option>
                     <option value="ongoing">Live Now</option>
@@ -944,8 +945,8 @@ export default function AdminBackstagePage() {
                     title="Toggle Delayed"
                     onClick={() => handleToggleDelayed(item.id)}
                     className={`inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border px-2 text-xs font-semibold ${item.status === "delayed"
-                      ? "border-orange-400/60 bg-orange-500/25 text-orange-200"
-                      : "border-white/10 bg-white/[0.04] text-stone-300 hover:border-orange-400/40"
+                      ? "border-orange-500/50 bg-orange-100 text-orange-900 dark:border-orange-400/60 dark:bg-orange-500/25 dark:text-orange-200"
+                      : "border-stone-300 bg-white text-stone-600 hover:border-orange-400/60 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-300 dark:hover:border-orange-400/40"
                       }`}
                   >
                     <PauseCircle className="h-4 w-4" />
@@ -956,7 +957,7 @@ export default function AdminBackstagePage() {
                     title="Move Up"
                     disabled={idx === 0}
                     onClick={() => handleMoveItem(idx, -1)}
-                    className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-stone-300 hover:border-amber-400/40 disabled:opacity-30"
+                    className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-600 hover:border-amber-500/50 disabled:opacity-30 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-300 dark:hover:border-amber-400/40"
                   >
                     <ArrowUp className="h-4 w-4" />
                   </button>
@@ -966,7 +967,7 @@ export default function AdminBackstagePage() {
                     title="Move Down"
                     disabled={idx === sortedItems.length - 1}
                     onClick={() => handleMoveItem(idx, 1)}
-                    className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-stone-300 hover:border-amber-400/40 disabled:opacity-30"
+                    className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-600 hover:border-amber-500/50 disabled:opacity-30 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-300 dark:hover:border-amber-400/40"
                   >
                     <ArrowDown className="h-4 w-4" />
                   </button>
@@ -975,7 +976,7 @@ export default function AdminBackstagePage() {
                     type="button"
                     title="Delete Item"
                     onClick={() => handleDeleteItem(item.id, item.title)}
-                    className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-rose-300 hover:border-rose-400/50 hover:bg-rose-500/20"
+                    className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-stone-300 bg-white text-rose-600 hover:border-rose-400/60 hover:bg-rose-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-rose-300 dark:hover:border-rose-400/50 dark:hover:bg-rose-500/20"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -992,18 +993,18 @@ export default function AdminBackstagePage() {
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Megaphone className="h-4 w-4 text-amber-400" />
-              <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-300">
+              <Megaphone className="h-4 w-4 text-amber-700 dark:text-amber-400" />
+              <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-800 dark:text-amber-300">
                 Announcement Banner &amp; Event Info
               </h2>
             </div>
 
-            <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 text-xs font-semibold text-stone-200">
+            <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 text-xs font-semibold text-stone-700 dark:text-stone-200">
               <input
                 type="checkbox"
                 checked={bannerEnabled}
                 onChange={(e) => setBannerEnabled(e.target.checked)}
-                className="h-4 w-4 accent-amber-400"
+                className="h-4 w-4 accent-amber-600 dark:accent-amber-400"
               />
               <span>Show Banner</span>
             </label>
@@ -1013,7 +1014,7 @@ export default function AdminBackstagePage() {
             <div className="sm:col-span-2">
               <label
                 htmlFor="banner-en"
-                className="mb-1 block text-xs text-stone-400"
+                className="mb-1 block text-xs text-stone-600 dark:text-stone-400"
               >
                 Banner Message (English or සිංහල)
               </label>
@@ -1022,14 +1023,14 @@ export default function AdminBackstagePage() {
                 type="text"
                 value={bannerMessage}
                 onChange={(e) => setBannerMessage(e.target.value)}
-                className="min-h-[44px] w-full rounded-xl border border-white/15 bg-black/40 px-3 text-sm text-stone-100 outline-none focus:border-amber-400"
+                className="min-h-[44px] w-full rounded-xl border border-amber-900/20 bg-white px-3 text-sm text-stone-900 outline-none focus:border-amber-600 dark:border-white/15 dark:bg-black/40 dark:text-stone-100 dark:focus:border-amber-400"
               />
             </div>
 
             <div>
               <label
                 htmlFor="event-date-iso"
-                className="mb-1 block text-xs text-stone-400"
+                className="mb-1 block text-xs text-stone-600 dark:text-stone-400"
               >
                 Event Date &amp; Time (ISO-8601)
               </label>
@@ -1038,15 +1039,15 @@ export default function AdminBackstagePage() {
                 type="text"
                 value={eventDateISO}
                 onChange={(e) => setEventDateISO(e.target.value)}
-                placeholder="2026-12-12T18:00:00+05:30"
-                className="tabular-nums min-h-[44px] w-full rounded-xl border border-white/15 bg-black/40 px-3 text-sm text-stone-100 outline-none focus:border-amber-400"
+                placeholder="2026-12-04T18:00:00+05:30"
+                className="tabular-nums min-h-[44px] w-full rounded-xl border border-amber-900/20 bg-white px-3 text-sm text-stone-900 outline-none focus:border-amber-600 dark:border-white/15 dark:bg-black/40 dark:text-stone-100 dark:focus:border-amber-400"
               />
             </div>
 
             <div>
               <label
                 htmlFor="event-venue"
-                className="mb-1 block text-xs text-stone-400"
+                className="mb-1 block text-xs text-stone-600 dark:text-stone-400"
               >
                 Venue (English or සිංහල)
               </label>
@@ -1055,14 +1056,14 @@ export default function AdminBackstagePage() {
                 type="text"
                 value={venue}
                 onChange={(e) => setVenue(e.target.value)}
-                className="min-h-[44px] w-full rounded-xl border border-white/15 bg-black/40 px-3 text-sm text-stone-100 outline-none focus:border-amber-400"
+                className="min-h-[44px] w-full rounded-xl border border-amber-900/20 bg-white px-3 text-sm text-stone-900 outline-none focus:border-amber-600 dark:border-white/15 dark:bg-black/40 dark:text-stone-100 dark:focus:border-amber-400"
               />
             </div>
 
             <div className="sm:col-span-2">
               <label
                 htmlFor="event-tagline-si"
-                className="mb-1 block text-xs text-stone-400"
+                className="mb-1 block text-xs text-stone-600 dark:text-stone-400"
               >
                 Sinhala Tagline
               </label>
@@ -1071,14 +1072,14 @@ export default function AdminBackstagePage() {
                 type="text"
                 value={taglineSi}
                 onChange={(e) => setTaglineSi(e.target.value)}
-                className="font-sinhala min-h-[44px] w-full rounded-xl border border-white/15 bg-black/40 px-3 text-sm text-stone-100 outline-none focus:border-amber-400"
+                className="font-sinhala min-h-[44px] w-full rounded-xl border border-amber-900/20 bg-white px-3 text-sm text-stone-900 outline-none focus:border-amber-600 dark:border-white/15 dark:bg-black/40 dark:text-stone-100 dark:focus:border-amber-400"
               />
             </div>
           </div>
 
           <button
             type="submit"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-amber-400/20 px-4 text-xs font-bold text-amber-200 ring-1 ring-amber-400/40 transition hover:bg-amber-400/30"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-amber-500/15 px-4 text-xs font-bold text-amber-900 ring-1 ring-amber-600/35 transition hover:bg-amber-500/25 dark:bg-amber-400/20 dark:text-amber-200 dark:ring-amber-400/40 dark:hover:bg-amber-400/30"
           >
             <Save className="h-4 w-4" />
             <span>Save Event &amp; Banner Settings</span>

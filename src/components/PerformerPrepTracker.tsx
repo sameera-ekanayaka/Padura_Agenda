@@ -57,14 +57,14 @@ export function PerformerPrepTracker({
   }
 
   const toneClasses = {
-    live: "border-rose-500/60 bg-rose-950/50 text-rose-100 shadow-[0_0_24px_rgba(225,29,72,0.25)]",
+    live: "border-rose-500/45 bg-rose-50 text-rose-900 shadow-sm dark:border-rose-500/60 dark:bg-rose-950/50 dark:text-rose-100 dark:shadow-[0_0_24px_rgba(225,29,72,0.25)]",
     urgent:
-      "border-cyan-400/70 bg-cyan-950/55 text-cyan-100 shadow-[0_0_24px_rgba(34,211,238,0.22)]",
+      "border-cyan-600/50 bg-cyan-50 text-cyan-950 shadow-sm dark:border-cyan-400/70 dark:bg-cyan-950/55 dark:text-cyan-100 dark:shadow-[0_0_24px_rgba(34,211,238,0.22)]",
     ready:
-      "border-amber-400/60 bg-amber-950/45 text-amber-100 shadow-[0_0_20px_rgba(251,191,36,0.16)]",
-    delayed: "border-orange-400/50 bg-orange-950/40 text-orange-100",
-    info: "border-cyan-400/30 bg-cyan-950/30 text-cyan-100",
-    done: "border-emerald-400/40 bg-emerald-950/30 text-emerald-100",
+      "border-amber-600/45 bg-amber-50 text-amber-950 shadow-sm dark:border-amber-400/60 dark:bg-amber-950/45 dark:text-amber-100 dark:shadow-[0_0_20px_rgba(251,191,36,0.16)]",
+    delayed: "border-orange-500/45 bg-orange-50 text-orange-950 dark:border-orange-400/50 dark:bg-orange-950/40 dark:text-orange-100",
+    info: "border-cyan-600/30 bg-cyan-50/70 text-cyan-900 dark:border-cyan-400/30 dark:bg-cyan-950/30 dark:text-cyan-100",
+    done: "border-emerald-600/35 bg-emerald-50 text-emerald-900 dark:border-emerald-400/40 dark:bg-emerald-950/30 dark:text-emerald-100",
   };
 
   return (
@@ -74,8 +74,8 @@ export function PerformerPrepTracker({
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <BellRing className="h-4 w-4 text-cyan-400" />
-          <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-cyan-300">
+          <BellRing className="h-4 w-4 text-cyan-700 dark:text-cyan-400" />
+          <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-cyan-800 dark:text-cyan-300">
             {copy.prepHeading}
           </h2>
         </div>
@@ -83,7 +83,7 @@ export function PerformerPrepTracker({
           <button
             type="button"
             onClick={() => onSelectAct("")}
-            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2 text-xs font-medium text-stone-400 transition hover:bg-white/10 hover:text-stone-200"
+            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2 text-xs font-medium text-stone-600 transition hover:bg-stone-200/70 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-white/10 dark:hover:text-stone-200"
           >
             <X className="h-3.5 w-3.5" />
             <span>{copy.prepClear}</span>
@@ -99,7 +99,7 @@ export function PerformerPrepTracker({
           id="performer-prep-select"
           value={selectedActId}
           onChange={(e) => onSelectAct(e.target.value)}
-          className="min-h-[44px] w-full rounded-xl border border-white/15 bg-[#12070d] px-3.5 py-2.5 text-sm text-stone-100 outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/25"
+          className="min-h-[44px] w-full rounded-xl border border-amber-900/15 bg-white px-3.5 py-2.5 text-sm text-stone-900 outline-none transition focus:border-cyan-600 focus:ring-2 focus:ring-cyan-500/20 dark:border-white/15 dark:bg-[#12070d] dark:text-stone-100 dark:focus:border-cyan-400 dark:focus:ring-cyan-400/25"
         >
           <option value="">{copy.prepPlaceholder}</option>
           {sorted.map((item) => (
@@ -120,11 +120,11 @@ export function PerformerPrepTracker({
           }`}
         >
           {banner.tone === "live" || banner.tone === "urgent" ? (
-            <Flame className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
+            <Flame className="mt-0.5 h-4 w-4 shrink-0 text-cyan-700 dark:text-cyan-300" />
           ) : banner.tone === "done" ? (
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-300" />
           ) : (
-            <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+            <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
           )}
           <span>{banner.text}</span>
         </div>

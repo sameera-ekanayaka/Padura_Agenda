@@ -1,30 +1,41 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
-    --bg-obsidian: #0b0408;
-    --bg-maroon: #1a0a12;
-    --gold-primary: #fbbf24;
-    --gold-amber: #f59e0b;
-    --crimson-live: #e11d48;
-    --cyan-prep: #22d3ee;
+    --bg-canvas: #fbf6ef;
+    --bg-surface: rgba(255, 255, 255, 0.8);
+    --gold-primary: #d97706;
+    --gold-amber: #b45309;
+    --crimson-live: #be123c;
+    --cyan-prep: #0e7490;
   }
 
   html {
-    color-scheme: dark;
-    background-color: #0b0408;
-    color: #f8f4f6;
+    color-scheme: light;
+    background-color: #fbf6ef;
+    color: #1c1412;
     font-size: 16px;
     -webkit-tap-highlight-color: transparent;
   }
 
+  html.dark {
+    color-scheme: dark;
+    background-color: #0b0408;
+    color: #f8f4f6;
+  }
+
   body {
     min-height: 100dvh;
-    background: radial-gradient(circle at 50% 0%, #240b17 0%, #0b0408 65%);
+    background: radial-gradient(circle at 50% 0%, #fff7ea 0%, #fbf6ef 65%);
     font-family: var(--font-inter), var(--font-sinhala), system-ui, -apple-system, sans-serif;
     font-size: 14px;
     line-height: 1.5;
     overflow-x: hidden;
+  }
+
+  html.dark body {
+    background: radial-gradient(circle at 50% 0%, #240b17 0%, #0b0408 65%);
   }
 }
 
@@ -60,6 +71,13 @@
 .glass-card {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  background-color: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(146, 64, 14, 0.14);
+  box-shadow: 0 8px 28px rgba(88, 28, 12, 0.06);
+}
+
+html.dark .glass-card {
   background-color: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: none;
 }

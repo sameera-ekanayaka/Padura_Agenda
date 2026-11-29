@@ -33,11 +33,16 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b0408",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fbf6ef" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0408" },
+  ],
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
 };
+
+const themeInitScript = `try{if(localStorage.getItem("padura2026_theme_v1")==="dark"){document.documentElement.classList.add("dark")}}catch(e){}`;
 
 export default function RootLayout({
   children,
@@ -47,9 +52,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${notoSansSinhala.variable} ${tharuNikini.variable} dark`}
+      suppressHydrationWarning
+      className={`${inter.variable} ${notoSansSinhala.variable} ${tharuNikini.variable}`}
     >
-      <body className="min-h-dvh bg-[#0b0408] text-stone-100 antialiased selection:bg-amber-400/30 selection:text-amber-100">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="min-h-dvh bg-[#fbf6ef] text-stone-900 antialiased transition-colors duration-200 selection:bg-amber-400/30 selection:text-amber-950 dark:bg-[#0b0408] dark:text-stone-100 dark:selection:text-amber-100">
         {children}
       </body>
     </html>

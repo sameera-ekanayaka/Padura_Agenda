@@ -6,6 +6,7 @@ export const EVENT_DOC_ID = "padura2026";
 export const CACHE_STORAGE_KEY = "padura2026_schedule_cache_v1";
 export const PREP_ACT_STORAGE_KEY = "padura2026_selected_act_id_v1";
 export const LOCALE_STORAGE_KEY = "padura2026_locale_v1";
+export const THEME_STORAGE_KEY = "padura2026_theme_v1";
 
 export const DEFAULT_EVENT_DATE_ISO =
   process.env.NEXT_PUBLIC_EVENT_DATE_ISO || "2026-12-04T18:00:00+05:30";

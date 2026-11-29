@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Moon, Sun } from "lucide-react";
+import { useTheme } from "@/hooks/useTheme";
 import { t } from "@/lib/i18n";
 
 interface TopNavProps {
@@ -11,6 +13,7 @@ interface TopNavProps {
 export function TopNav({ rightSlot }: TopNavProps) {
   const pathname = usePathname();
   const copy = t("en");
+  const { theme, mounted, toggleTheme } = useTheme();
 
   const navItems = [
     { href: "/", label: copy.navHome, active: pathname === "/" },
@@ -21,22 +24,24 @@ export function TopNav({ rightSlot }: TopNavProps) {
     },
   ];
 
+  const isDark = mounted && theme === "dark";
+
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0b0408]/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-amber-900/10 bg-[#fbf6ef]/85 backdrop-blur-md transition-colors duration-200 dark:border-white/10 dark:bg-[#0b0408]/85">
       <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-3 py-2 sm:px-4">
         {/* Brand emblem on wider screens */}
         <Link
           href="/"
-          className="hidden min-h-[44px] items-center gap-2 rounded-full px-2 text-sm font-semibold tracking-wide text-amber-300 sm:inline-flex"
+          className="hidden min-h-[44px] items-center gap-2 rounded-full px-2 text-sm font-semibold tracking-wide text-amber-800 sm:inline-flex dark:text-amber-300"
         >
-          <span className="inline-block h-2 w-2 rounded-full bg-amber-400 shadow-[0_0_10px_#fbbf24]" />
+          <span className="inline-block h-2 w-2 rounded-full bg-amber-500 shadow-[0_0_10px_#f59e0b] dark:bg-amber-400 dark:shadow-[0_0_10px_#fbbf24]" />
           <span className="font-sinhala">පැදුර 2026</span>
         </Link>
 
-        {/* Pill Segmented Navigation: Home | Agenda | Admin */}
+        {/* Pill Segmented Navigation: Home | Agenda */}
         <nav
           aria-label="Primary navigation"
-          className="inline-flex items-center rounded-full border border-white/10 bg-[#181116]/95 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+          className="inline-flex items-center rounded-full border border-amber-900/12 bg-white/85 p-1 shadow-sm dark:border-white/10 dark:bg-[#181116]/95 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
         >
           {navItems.map((item) => (
             <Link
@@ -45,8 +50,8 @@ export function TopNav({ rightSlot }: TopNavProps) {
               aria-current={item.active ? "page" : undefined}
               className={`inline-flex min-h-[40px] items-center justify-center gap-1 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold transition-all duration-200 sm:px-4 sm:text-sm ${
                 item.active
-                  ? "bg-[#fbbf24] font-bold text-stone-950 shadow-[0_2px_14px_rgba(251,191,36,0.35)]"
-                  : "text-stone-300 hover:text-white active:scale-[0.97]"
+                  ? "bg-amber-500 font-bold text-white shadow-[0_2px_14px_rgba(245,158,11,0.35)] dark:bg-[#fbbf24] dark:text-stone-950"
+                  : "text-stone-600 hover:text-stone-950 active:scale-[0.97] dark:text-stone-300 dark:hover:text-white"
               }`}
             >
               <span>{item.label}</span>
@@ -54,12 +59,30 @@ export function TopNav({ rightSlot }: TopNavProps) {
           ))}
         </nav>
 
-        {/* Right controls: optional slot (e.g. Lock / Sign Out) */}
-        {rightSlot && (
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            {rightSlot}
-          </div>
-        )}
+        {/* Right controls: optional slot + Light/Dark theme toggle */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {rightSlot}
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-amber-900/15 bg-white/85 px-3 text-xs font-semibold text-stone-700 shadow-sm transition hover:border-amber-600/40 hover:text-amber-800 active:scale-[0.97] dark:border-white/15 dark:bg-white/[0.06] dark:text-amber-200 dark:shadow-none dark:hover:border-amber-400/40 dark:hover:bg-white/[0.1]"
+          >
+            {isDark ? (
+              <>
+                <Sun className="h-4 w-4 text-amber-300" />
+                <span className="hidden sm:inline">Light</span>
+              </>
+            ) : (
+              <>
+                <Moon className="h-4 w-4 text-amber-700" />
+                <span className="hidden sm:inline">Dark</span>
+              </>
+            )}
+          </button>
+        </div>
       </div>
     </header>
   );
