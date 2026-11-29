@@ -103,7 +103,7 @@ export function IntroLoader({ tagline }: IntroLoaderProps) {
               </span>
               <span
                 aria-hidden="true"
-                className={config.isNikini ? "font-nikini text-[1.2em] tracking-wide" : "font-sinhala"}
+                className={config.isNikini ? "font-nikini text-[1.22em] tracking-normal" : "font-sinhala"}
               >
                 {typedText}
               </span>

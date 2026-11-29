@@ -86,7 +86,7 @@ export default function LandingPage() {
             </span>
             <span
               aria-hidden="true"
-              className={taglineConfig.isNikini ? "font-nikini text-[1.18em] tracking-wide" : "font-sinhala italic"}
+              className={taglineConfig.isNikini ? "font-nikini text-[1.2em] tracking-normal" : "font-sinhala italic"}
             >
               {taglineConfig.displayText}
             </span>
