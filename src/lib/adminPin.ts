@@ -61,3 +61,21 @@ export function verifyAdminPinToken(token: string | undefined): boolean {
 
   return crypto.timingSafeEqual(providedBuf, expectedBuf);
 }
+
+/**
+ * Constant-time verification for the secret backstage URL path segment (`/backstage/[secret]`).
+ * Fails closed in production if `ADMIN_ROUTE_KEY` is not configured.
+ */
+export function verifyAdminRouteKey(candidate: string): boolean {
+  const configured =
+    process.env.ADMIN_ROUTE_KEY?.trim() ||
+    (process.env.NODE_ENV !== "production" ? "dev-backstage-2026" : "");
+
+  if (!configured || !candidate.trim()) {
+    return false;
+  }
+
+  const expectedHash = sha256(configured);
+  const candidateHash = sha256(candidate.trim());
+  return crypto.timingSafeEqual(expectedHash, candidateHash);
+}

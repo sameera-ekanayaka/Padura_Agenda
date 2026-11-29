@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Lock } from "lucide-react";
 import { t } from "@/lib/i18n";
 
 interface TopNavProps {
@@ -19,12 +18,6 @@ export function TopNav({ rightSlot }: TopNavProps) {
       href: "/agenda",
       label: copy.navAgenda,
       active: pathname.startsWith("/agenda"),
-    },
-    {
-      href: "/admin",
-      label: copy.navAdmin,
-      active: pathname.startsWith("/admin"),
-      locked: true,
     },
   ];
 
@@ -56,9 +49,6 @@ export function TopNav({ rightSlot }: TopNavProps) {
                   : "text-stone-300 hover:text-white active:scale-[0.97]"
               }`}
             >
-              {"locked" in item && item.locked && (
-                <Lock className="h-3 w-3 opacity-80" />
-              )}
               <span>{item.label}</span>
             </Link>
           ))}
