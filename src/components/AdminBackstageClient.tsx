@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Reorder, useDragControls } from "framer-motion";
 import {
   AlertTriangle,
   ArrowDown,
@@ -12,15 +13,13 @@ import {
   Eye,
   EyeOff,
   FileUp,
+  GripVertical,
   KeyRound,
   Lock,
-  Megaphone,
-  PauseCircle,
   Play,
   Plus,
   Radio,
   RotateCcw,
-  Save,
   Search,
   ShieldAlert,
   Trash2,
@@ -50,6 +49,102 @@ function reindexItems(items: AgendaItem[]): AgendaItem[] {
   return items.map((item, idx) => ({ ...item, order: idx + 1 }));
 }
 
+interface SortableLineupRowProps {
+  item: AgendaItem;
+  displayOrder: number;
+  isFirst: boolean;
+  isLast: boolean;
+  onMoveUp: () => void;
+  onMoveDown: () => void;
+  onDelete: () => void;
+  onDragEndSave: () => void;
+}
+
+function SortableLineupRow({
+  item,
+  displayOrder,
+  isFirst,
+  isLast,
+  onMoveUp,
+  onMoveDown,
+  onDelete,
+  onDragEndSave,
+}: SortableLineupRowProps) {
+  const dragControls = useDragControls();
+
+  return (
+    <Reorder.Item
+      value={item}
+      dragListener={false}
+      dragControls={dragControls}
+      onDragEnd={onDragEndSave}
+      className={`flex items-center justify-between gap-2 px-3 py-2.5 transition-colors ${
+        item.status === "ongoing"
+          ? "border-l-[3px] border-l-rose-500 bg-rose-50/95 dark:bg-rose-950/45"
+          : "bg-white/80 dark:bg-[#140a10]/85"
+      }`}
+    >
+      <div className="flex min-w-0 flex-1 items-center gap-2">
+        <button
+          type="button"
+          aria-label={`Drag to reorder ${item.title}`}
+          title="Drag to reorder"
+          onPointerDown={(e) => dragControls.start(e)}
+          className="flex h-9 w-7 shrink-0 touch-none cursor-grab items-center justify-center rounded-lg text-stone-400 hover:bg-amber-900/10 hover:text-amber-800 active:cursor-grabbing dark:text-stone-500 dark:hover:bg-white/10 dark:hover:text-amber-300"
+        >
+          <GripVertical className="h-4 w-4" />
+        </button>
+
+        <span className="tabular-nums shrink-0 rounded-md bg-amber-900/10 px-2 py-0.5 text-xs font-bold text-amber-800 dark:bg-white/10 dark:text-amber-300">
+          #{String(displayOrder).padStart(2, "0")}
+        </span>
+
+        <p className="min-w-0 flex-1 truncate text-sm font-semibold text-stone-900 dark:text-stone-100">
+          {item.title}
+        </p>
+
+        {item.status === "ongoing" && (
+          <span className="shrink-0 rounded-full border border-rose-500/40 bg-rose-500/15 px-2 py-0.5 text-[10px] font-bold uppercase text-rose-800 dark:border-rose-400/50 dark:text-rose-200">
+            Live
+          </span>
+        )}
+      </div>
+
+      {/* Reorder & Delete Controls */}
+      <div className="flex shrink-0 items-center gap-1">
+        <button
+          type="button"
+          title="Move Up"
+          disabled={isFirst}
+          onClick={onMoveUp}
+          className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-600 hover:border-amber-500/50 disabled:opacity-30 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-300 dark:hover:border-amber-400/40"
+        >
+          <ArrowUp className="h-4 w-4" />
+        </button>
+
+        <button
+          type="button"
+          title="Move Down"
+          disabled={isLast}
+          onClick={onMoveDown}
+          className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-600 hover:border-amber-500/50 disabled:opacity-30 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-300 dark:hover:border-amber-400/40"
+        >
+          <ArrowDown className="h-4 w-4" />
+        </button>
+
+        <button
+          type="button"
+          title="Delete Item"
+          onClick={onDelete}
+          className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-stone-300 bg-white text-rose-600 hover:border-rose-400/60 hover:bg-rose-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-rose-300 dark:hover:border-rose-400/50 dark:hover:bg-rose-500/20"
+        >
+          <Trash2 className="h-4 w-4" />
+        </button>
+      </div>
+    </Reorder.Item>
+  );
+}
+
 export default function AdminBackstagePage() {
   const configured = isFirebaseConfigured();
   const {
@@ -71,36 +166,28 @@ export default function AdminBackstagePage() {
   const [toast, setToast] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
 
-  // Editable Event Meta & Banner local state synced from live snapshot
-  const [eventDateISO, setEventDateISO] = useState(event.eventDateISO);
+  // Rehearsal date/venue local state synced from live snapshot
   const [rehearsalDateLocal, setRehearsalDateLocal] = useState(() =>
     isoToDatetimeLocal(event.rehearsalDateISO || event.eventDateISO)
   );
   const [rehearsalVenue, setRehearsalVenue] = useState(
     event.rehearsalVenue || DEFAULT_REHEARSAL_VENUE
   );
-  const [venue, setVenue] = useState(event.venue);
-  const [taglineSi, setTaglineSi] = useState(event.taglineSi);
-  const [bannerEnabled, setBannerEnabled] = useState(event.announcement.enabled);
-  const [bannerMessage, setBannerMessage] = useState(event.announcement.message);
 
-  // Add Item Form & Bulk Importer & Search state
+  // Add Item Form, Bulk Importer, Search & Drag state
   const [showAddForm, setShowAddForm] = useState(false);
   const [showImporter, setShowImporter] = useState(false);
   const [lineupSearch, setLineupSearch] = useState("");
   const [newTitle, setNewTitle] = useState("");
   const [newTime, setNewTime] = useState("19:00");
+  const [dragItems, setDragItems] = useState<AgendaItem[] | null>(null);
+  const dragOrderRef = useRef<AgendaItem[] | null>(null);
 
   useEffect(() => {
-    setEventDateISO(event.eventDateISO);
     setRehearsalDateLocal(
       isoToDatetimeLocal(event.rehearsalDateISO || event.eventDateISO)
     );
     setRehearsalVenue(event.rehearsalVenue || DEFAULT_REHEARSAL_VENUE);
-    setVenue(event.venue);
-    setTaglineSi(event.taglineSi);
-    setBannerEnabled(event.announcement.enabled);
-    setBannerMessage(event.announcement.message);
   }, [event]);
 
   useEffect(() => {
@@ -295,27 +382,6 @@ export default function AdminBackstagePage() {
     );
   };
 
-  const handleSaveSettingsAndBanner = (e: FormEvent) => {
-    e.preventDefault();
-    const nextVenue = venue.trim();
-    const nextMessage = bannerMessage.trim();
-    void commitChange(
-      {
-        ...event,
-        eventDateISO: eventDateISO.trim(),
-        venue: nextVenue,
-        venueSi: event.venueSi || nextVenue,
-        taglineSi: taglineSi.trim(),
-        announcement: {
-          enabled: bannerEnabled,
-          message: nextMessage,
-          messageSi: nextMessage,
-        },
-      },
-      "Event details & banner saved."
-    );
-  };
-
   const handleAddItem = (e: FormEvent) => {
     e.preventDefault();
     if (!newTitle.trim()) return;
@@ -382,27 +448,23 @@ export default function AdminBackstagePage() {
     );
   };
 
-  const handleToggleDelayed = (id: string) => {
-    const nextItems = sortedItems.map((item) => {
-      if (item.id !== id) return item;
-      const nextStatus: ItemStatus =
-        item.status === "delayed" ? "upcoming" : "delayed";
-      return { ...item, status: nextStatus };
-    });
-
-    void commitChange({ ...event, items: nextItems }, "Item status updated.");
+  const handleDragReorder = (reordered: AgendaItem[]) => {
+    dragOrderRef.current = reordered;
+    setDragItems(reordered);
   };
 
-  const handleSetItemStatus = (id: string, status: ItemStatus) => {
-    const nextItems = sortedItems.map((item) => {
-      if (item.id === id) return { ...item, status };
-      if (status === "ongoing" && item.status === "ongoing") {
-        return { ...item, status: "previous" as ItemStatus };
-      }
-      return item;
-    });
-
-    void commitChange({ ...event, items: nextItems }, `Status set to ${status}.`);
+  const handleDragEndSave = () => {
+    const latest = dragOrderRef.current;
+    dragOrderRef.current = null;
+    setDragItems(null);
+    if (!latest) return;
+    const changed = latest.some((it, i) => sortedItems[i]?.id !== it.id);
+    if (changed) {
+      void commitChange(
+        { ...event, items: reindexItems(latest) },
+        "Lineup order updated."
+      );
+    }
   };
 
   const handleDeleteItem = (id: string, title: string) => {
@@ -859,204 +921,98 @@ export default function AdminBackstagePage() {
             </div>
           )}
 
-          {/* Compact Reorder / Status / Delete List (Number & Title only) */}
-          <div className="divide-y divide-amber-900/10 overflow-hidden rounded-xl border border-amber-900/12 bg-white/75 dark:divide-white/10 dark:border-white/10 dark:bg-black/30">
-            {sortedItems
-              .filter((item) => {
-                const q = lineupSearch.trim().toLowerCase();
-                if (!q) return true;
-                const numStr = String(item.order);
-                const padded = numStr.padStart(2, "0");
-                return (
-                  item.title.toLowerCase().includes(q) ||
-                  numStr.includes(q) ||
-                  `#${padded}`.includes(q) ||
-                  padded.includes(q)
-                );
-              })
-              .map((item) => {
-                const idx = sortedItems.findIndex((x) => x.id === item.id);
-                return (
-                  <div
-                    key={item.id}
-                    className={`flex flex-col gap-2.5 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between ${
-                      item.status === "ongoing"
-                        ? "border-l-[3px] border-l-rose-500 bg-rose-50/90 dark:bg-rose-950/35"
-                        : ""
-                    }`}
-                  >
-                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                      <span className="tabular-nums shrink-0 rounded-md bg-amber-900/10 px-2 py-0.5 text-xs font-bold text-amber-800 dark:bg-white/10 dark:text-amber-300">
-                        #{String(item.order).padStart(2, "0")}
-                      </span>
-                      <p className="min-w-0 flex-1 truncate text-sm font-semibold text-stone-900 dark:text-stone-100">
-                        {item.title}
-                      </p>
+          {/* Drag-and-Drop / Reorder / Delete List (Number & Title only) */}
+          {lineupSearch.trim() ? (
+            <div className="divide-y divide-amber-900/10 overflow-hidden rounded-xl border border-amber-900/12 bg-white/75 dark:divide-white/10 dark:border-white/10 dark:bg-black/30">
+              {sortedItems
+                .filter((item) => {
+                  const q = lineupSearch.trim().toLowerCase();
+                  const numStr = String(item.order);
+                  const padded = numStr.padStart(2, "0");
+                  return (
+                    item.title.toLowerCase().includes(q) ||
+                    numStr.includes(q) ||
+                    `#${padded}`.includes(q) ||
+                    padded.includes(q)
+                  );
+                })
+                .map((item) => {
+                  const idx = sortedItems.findIndex((x) => x.id === item.id);
+                  return (
+                    <div
+                      key={item.id}
+                      className={`flex items-center justify-between gap-2 px-3 py-2.5 ${
+                        item.status === "ongoing"
+                          ? "border-l-[3px] border-l-rose-500 bg-rose-50/90 dark:bg-rose-950/35"
+                          : ""
+                      }`}
+                    >
+                      <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                        <span className="tabular-nums shrink-0 rounded-md bg-amber-900/10 px-2 py-0.5 text-xs font-bold text-amber-800 dark:bg-white/10 dark:text-amber-300">
+                          #{String(item.order).padStart(2, "0")}
+                        </span>
+                        <p className="min-w-0 flex-1 truncate text-sm font-semibold text-stone-900 dark:text-stone-100">
+                          {item.title}
+                        </p>
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-1">
+                        <button
+                          type="button"
+                          title="Move Up"
+                          disabled={idx === 0}
+                          onClick={() => handleMoveItem(idx, -1)}
+                          className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-600 hover:border-amber-500/50 disabled:opacity-30 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-300 dark:hover:border-amber-400/40"
+                        >
+                          <ArrowUp className="h-4 w-4" />
+                        </button>
+
+                        <button
+                          type="button"
+                          title="Move Down"
+                          disabled={idx === sortedItems.length - 1}
+                          onClick={() => handleMoveItem(idx, 1)}
+                          className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-600 hover:border-amber-500/50 disabled:opacity-30 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-300 dark:hover:border-amber-400/40"
+                        >
+                          <ArrowDown className="h-4 w-4" />
+                        </button>
+
+                        <button
+                          type="button"
+                          title="Delete Item"
+                          onClick={() => handleDeleteItem(item.id, item.title)}
+                          className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-stone-300 bg-white text-rose-600 hover:border-rose-400/60 hover:bg-rose-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-rose-300 dark:hover:border-rose-400/50 dark:hover:bg-rose-500/20"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
                     </div>
-
-                    {/* Item Controls */}
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <select
-                        aria-label={`Status for ${item.title}`}
-                        value={item.status}
-                        onChange={(e) =>
-                          handleSetItemStatus(item.id, e.target.value as ItemStatus)
-                        }
-                        className="min-h-[38px] rounded-lg border border-amber-900/15 bg-white px-2 text-xs text-stone-800 outline-none focus:border-amber-600 dark:border-white/15 dark:bg-[#12070d] dark:text-stone-200 dark:focus:border-amber-400"
-                      >
-                        <option value="upcoming">Upcoming</option>
-                        <option value="ongoing">Live Now</option>
-                        <option value="previous">Previous</option>
-                        <option value="delayed">Delayed</option>
-                      </select>
-
-                      <button
-                        type="button"
-                        title="Toggle Delayed"
-                        onClick={() => handleToggleDelayed(item.id)}
-                        className={`inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border px-2 text-xs font-semibold ${
-                          item.status === "delayed"
-                            ? "border-orange-500/50 bg-orange-100 text-orange-900 dark:border-orange-400/60 dark:bg-orange-500/25 dark:text-orange-200"
-                            : "border-stone-300 bg-white text-stone-600 hover:border-orange-400/60 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-300 dark:hover:border-orange-400/40"
-                        }`}
-                      >
-                        <PauseCircle className="h-4 w-4" />
-                      </button>
-
-                      <button
-                        type="button"
-                        title="Move Up"
-                        disabled={idx === 0}
-                        onClick={() => handleMoveItem(idx, -1)}
-                        className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-600 hover:border-amber-500/50 disabled:opacity-30 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-300 dark:hover:border-amber-400/40"
-                      >
-                        <ArrowUp className="h-4 w-4" />
-                      </button>
-
-                      <button
-                        type="button"
-                        title="Move Down"
-                        disabled={idx === sortedItems.length - 1}
-                        onClick={() => handleMoveItem(idx, 1)}
-                        className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-600 hover:border-amber-500/50 disabled:opacity-30 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-300 dark:hover:border-amber-400/40"
-                      >
-                        <ArrowDown className="h-4 w-4" />
-                      </button>
-
-                      <button
-                        type="button"
-                        title="Delete Item"
-                        onClick={() => handleDeleteItem(item.id, item.title)}
-                        className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border border-stone-300 bg-white text-rose-600 hover:border-rose-400/60 hover:bg-rose-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-rose-300 dark:hover:border-rose-400/50 dark:hover:bg-rose-500/20"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-          </div>
+                  );
+                })}
+            </div>
+          ) : (
+            <Reorder.Group
+              axis="y"
+              values={dragItems ?? sortedItems}
+              onReorder={handleDragReorder}
+              className="divide-y divide-amber-900/10 overflow-hidden rounded-xl border border-amber-900/12 bg-white/75 dark:divide-white/10 dark:border-white/10 dark:bg-black/30"
+            >
+              {(dragItems ?? sortedItems).map((item, idx, arr) => (
+                <SortableLineupRow
+                  key={item.id}
+                  item={item}
+                  displayOrder={idx + 1}
+                  isFirst={idx === 0}
+                  isLast={idx === arr.length - 1}
+                  onMoveUp={() => handleMoveItem(idx, -1)}
+                  onMoveDown={() => handleMoveItem(idx, 1)}
+                  onDelete={() => handleDeleteItem(item.id, item.title)}
+                  onDragEndSave={handleDragEndSave}
+                />
+              ))}
+            </Reorder.Group>
+          )}
         </section>
-
-        {/* Banner & Event Settings Manager */}
-        <form
-          onSubmit={handleSaveSettingsAndBanner}
-          className="glass-card space-y-4 rounded-2xl p-4"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Megaphone className="h-4 w-4 text-amber-700 dark:text-amber-400" />
-              <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-800 dark:text-amber-300">
-                Announcement Banner &amp; Event Info
-              </h2>
-            </div>
-
-            <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 text-xs font-semibold text-stone-700 dark:text-stone-200">
-              <input
-                type="checkbox"
-                checked={bannerEnabled}
-                onChange={(e) => setBannerEnabled(e.target.checked)}
-                className="h-4 w-4 accent-amber-600 dark:accent-amber-400"
-              />
-              <span>Show Banner</span>
-            </label>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="sm:col-span-2">
-              <label
-                htmlFor="banner-en"
-                className="mb-1 block text-xs text-stone-600 dark:text-stone-400"
-              >
-                Banner Message (English or සිංහල)
-              </label>
-              <input
-                id="banner-en"
-                type="text"
-                value={bannerMessage}
-                onChange={(e) => setBannerMessage(e.target.value)}
-                className="min-h-[44px] w-full rounded-xl border border-amber-900/20 bg-white px-3 text-sm text-stone-900 outline-none focus:border-amber-600 dark:border-white/15 dark:bg-black/40 dark:text-stone-100 dark:focus:border-amber-400"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="event-date-iso"
-                className="mb-1 block text-xs text-stone-600 dark:text-stone-400"
-              >
-                Event Date &amp; Time (ISO-8601)
-              </label>
-              <input
-                id="event-date-iso"
-                type="text"
-                value={eventDateISO}
-                onChange={(e) => setEventDateISO(e.target.value)}
-                placeholder="2026-12-04T18:00:00+05:30"
-                className="tabular-nums min-h-[44px] w-full rounded-xl border border-amber-900/20 bg-white px-3 text-sm text-stone-900 outline-none focus:border-amber-600 dark:border-white/15 dark:bg-black/40 dark:text-stone-100 dark:focus:border-amber-400"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="event-venue"
-                className="mb-1 block text-xs text-stone-600 dark:text-stone-400"
-              >
-                Venue (English or සිංහල)
-              </label>
-              <input
-                id="event-venue"
-                type="text"
-                value={venue}
-                onChange={(e) => setVenue(e.target.value)}
-                className="min-h-[44px] w-full rounded-xl border border-amber-900/20 bg-white px-3 text-sm text-stone-900 outline-none focus:border-amber-600 dark:border-white/15 dark:bg-black/40 dark:text-stone-100 dark:focus:border-amber-400"
-              />
-            </div>
-
-            <div className="sm:col-span-2">
-              <label
-                htmlFor="event-tagline-si"
-                className="mb-1 block text-xs text-stone-600 dark:text-stone-400"
-              >
-                Sinhala Tagline
-              </label>
-              <input
-                id="event-tagline-si"
-                type="text"
-                value={taglineSi}
-                onChange={(e) => setTaglineSi(e.target.value)}
-                className="font-sinhala min-h-[44px] w-full rounded-xl border border-amber-900/20 bg-white px-3 text-sm text-stone-900 outline-none focus:border-amber-600 dark:border-white/15 dark:bg-black/40 dark:text-stone-100 dark:focus:border-amber-400"
-              />
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-amber-500/15 px-4 text-xs font-bold text-amber-900 ring-1 ring-amber-600/35 transition hover:bg-amber-500/25 dark:bg-amber-400/20 dark:text-amber-200 dark:ring-amber-400/40 dark:hover:bg-amber-400/30"
-          >
-            <Save className="h-4 w-4" />
-            <span>Save Event &amp; Banner Settings</span>
-          </button>
-        </form>
 
         {/* Collapsible Venue QR Code Helper */}
         <VenueQRCode />
