@@ -15,14 +15,12 @@ import { SpotlightCarousel } from "@/components/SpotlightCarousel";
 import { PerformerPrepTracker } from "@/components/PerformerPrepTracker";
 import { LineupList } from "@/components/LineupList";
 import { usePaduraEvent } from "@/hooks/usePaduraEvent";
-import { useLocale } from "@/hooks/useLocale";
 import { PREP_ACT_STORAGE_KEY } from "@/lib/config";
 import { t } from "@/lib/i18n";
 
 export default function LiveAgendaPage() {
   const { event, loading, isOfflineCached, isDemoMode } = usePaduraEvent();
-  const { locale, toggleLocale } = useLocale();
-  const copy = t(locale);
+  const copy = t("en");
 
   const [selectedActId, setSelectedActId] = useState<string>("");
 
@@ -48,19 +46,13 @@ export default function LiveAgendaPage() {
     }
   };
 
-  const announcementText =
-    locale === "si" && event.announcement.messageSi
-      ? event.announcement.messageSi
-      : event.announcement.message;
+  const announcementText = event.announcement.message;
 
   return (
     <div className="relative min-h-dvh pb-12">
       <StageBackground intense={false} />
 
-      <TopNav
-        locale={locale}
-        onToggleLocale={toggleLocale}
-      />
+      <TopNav />
 
       <main className="mx-auto w-full max-w-3xl space-y-6 px-4 pt-4">
         {/* Status Bar: Mode, Delay, Offline indicator */}
@@ -111,9 +103,7 @@ export default function LiveAgendaPage() {
               className="flex items-start gap-2.5 rounded-2xl border border-amber-400/40 bg-gradient-to-r from-amber-500/15 via-amber-400/10 to-transparent px-4 py-3 text-sm text-amber-100 backdrop-blur-md"
             >
               <Megaphone className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-              <p className={`leading-snug ${locale === "si" ? "font-sinhala" : ""}`}>
-                {announcementText}
-              </p>
+              <p className="leading-snug">{announcementText}</p>
             </div>
           )}
         </section>
@@ -128,7 +118,6 @@ export default function LiveAgendaPage() {
             <SpotlightCarousel
               items={event.items}
               delayMinutes={event.delayMinutes}
-              locale={locale}
               selectedActId={selectedActId}
             />
 
@@ -137,7 +126,6 @@ export default function LiveAgendaPage() {
               items={event.items}
               selectedActId={selectedActId}
               onSelectAct={handleSelectAct}
-              locale={locale}
             />
 
             {/* Full Lineup List */}
@@ -145,7 +133,6 @@ export default function LiveAgendaPage() {
               items={event.items}
               delayMinutes={event.delayMinutes}
               selectedActId={selectedActId}
-              locale={locale}
             />
           </>
         )}

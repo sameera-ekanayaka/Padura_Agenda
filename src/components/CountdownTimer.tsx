@@ -5,20 +5,17 @@ import { motion } from "framer-motion";
 import { Radio } from "lucide-react";
 import { getCountdownParts, type CountdownParts } from "@/lib/time";
 import { t } from "@/lib/i18n";
-import type { Locale } from "@/types/event";
 
 interface CountdownTimerProps {
   eventDateISO: string;
-  locale: Locale;
   isRehearsal?: boolean;
 }
 
 export function CountdownTimer({
   eventDateISO,
-  locale,
   isRehearsal = false,
 }: CountdownTimerProps) {
-  const copy = t(locale);
+  const copy = t("en");
   const headingText = isRehearsal
     ? copy.rehearsalCountdownHeading
     : copy.countdownHeading;

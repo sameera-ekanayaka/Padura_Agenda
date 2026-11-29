@@ -5,12 +5,11 @@ import { motion } from "framer-motion";
 import { Clock, Disc3, History, Sparkles, Users } from "lucide-react";
 import { formatAdjustedTime } from "@/lib/time";
 import { t } from "@/lib/i18n";
-import type { AgendaItem, Locale } from "@/types/event";
+import type { AgendaItem } from "@/types/event";
 
 interface SpotlightCarouselProps {
   items: AgendaItem[];
   delayMinutes: number;
-  locale: Locale;
   selectedActId: string;
 }
 
@@ -19,10 +18,9 @@ type SlotKey = "previous" | "ongoing" | "upcoming";
 export function SpotlightCarousel({
   items,
   delayMinutes,
-  locale,
   selectedActId,
 }: SpotlightCarouselProps) {
-  const copy = t(locale);
+  const copy = t("en");
   const cardRefs = useRef<Record<SlotKey, HTMLDivElement | null>>({
     previous: null,
     ongoing: null,
@@ -139,10 +137,7 @@ export function SpotlightCarousel({
           const isOngoing = slot.key === "ongoing";
           const isPrevious = slot.key === "previous";
           const isYourAct = slot.item && slot.item.id === selectedActId;
-          const displayTitle =
-            slot.item && locale === "si" && slot.item.titleSi
-              ? slot.item.titleSi
-              : slot.item?.title;
+          const displayTitle = slot.item?.title;
 
           return (
             <motion.div
@@ -207,11 +202,7 @@ export function SpotlightCarousel({
                     <span>{copy.categories[slot.item.category]}</span>
                   </div>
 
-                  <h3
-                    className={`text-base font-bold leading-snug text-stone-50 sm:text-lg ${
-                      locale === "si" ? "font-sinhala" : ""
-                    }`}
-                  >
+                  <h3 className="text-base font-bold leading-snug text-stone-50 sm:text-lg">
                     {displayTitle}
                   </h3>
 

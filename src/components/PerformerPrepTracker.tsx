@@ -2,22 +2,20 @@
 
 import { BellRing, CheckCircle2, Flame, Sparkles, X } from "lucide-react";
 import { t } from "@/lib/i18n";
-import type { AgendaItem, Locale } from "@/types/event";
+import type { AgendaItem } from "@/types/event";
 
 interface PerformerPrepTrackerProps {
   items: AgendaItem[];
   selectedActId: string;
   onSelectAct: (actId: string) => void;
-  locale: Locale;
 }
 
 export function PerformerPrepTracker({
   items,
   selectedActId,
   onSelectAct,
-  locale,
 }: PerformerPrepTrackerProps) {
-  const copy = t(locale);
+  const copy = t("en");
   const sorted = [...items].sort((a, b) => a.order - b.order);
   const selectedItem = sorted.find((item) => item.id === selectedActId) ?? null;
 
@@ -106,8 +104,7 @@ export function PerformerPrepTracker({
           <option value="">{copy.prepPlaceholder}</option>
           {sorted.map((item) => (
             <option key={item.id} value={item.id}>
-              #{String(item.order).padStart(2, "0")} —{" "}
-              {locale === "si" && item.titleSi ? item.titleSi : item.title} (
+              #{String(item.order).padStart(2, "0")} — {item.title} (
               {item.performers})
             </option>
           ))}
@@ -129,9 +126,7 @@ export function PerformerPrepTracker({
           ) : (
             <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
           )}
-          <span className={locale === "si" ? "font-sinhala" : ""}>
-            {banner.text}
-          </span>
+          <span>{banner.text}</span>
         </div>
       )}
     </section>

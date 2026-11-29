@@ -4,13 +4,12 @@ import { useState } from "react";
 import { ChevronDown, Clock, FileText, Users } from "lucide-react";
 import { formatAdjustedTime } from "@/lib/time";
 import { t } from "@/lib/i18n";
-import type { AgendaItem, ItemCategory, ItemStatus, Locale } from "@/types/event";
+import type { AgendaItem, ItemCategory, ItemStatus } from "@/types/event";
 
 interface LineupListProps {
   items: AgendaItem[];
   delayMinutes: number;
   selectedActId: string;
-  locale: Locale;
 }
 
 const CATEGORIES: Array<"All" | ItemCategory> = [
@@ -40,9 +39,8 @@ export function LineupList({
   items,
   delayMinutes,
   selectedActId,
-  locale,
 }: LineupListProps) {
-  const copy = t(locale);
+  const copy = t("en");
   const [activeCategory, setActiveCategory] = useState<"All" | ItemCategory>("All");
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
 
@@ -106,8 +104,7 @@ export function LineupList({
             const isPrevious = item.status === "previous";
             const adjustedTime = formatAdjustedTime(item.plannedTime, delayMinutes);
             const plannedFormatted = formatAdjustedTime(item.plannedTime, 0);
-            const displayTitle =
-              locale === "si" && item.titleSi ? item.titleSi : item.title;
+            const displayTitle = item.title;
 
             return (
               <div
@@ -155,11 +152,7 @@ export function LineupList({
                       )}
                     </div>
 
-                    <h3
-                      className={`text-base font-semibold leading-snug text-stone-50 ${
-                        locale === "si" ? "font-sinhala" : ""
-                      }`}
-                    >
+                    <h3 className="text-base font-semibold leading-snug text-stone-50">
                       {displayTitle}
                     </h3>
 

@@ -39,7 +39,6 @@ import { StageBackground } from "@/components/StageBackground";
 import { TopNav } from "@/components/TopNav";
 import { VenueQRCode } from "@/components/VenueQRCode";
 import { usePaduraEvent } from "@/hooks/usePaduraEvent";
-import { useLocale } from "@/hooks/useLocale";
 import { DEFAULT_EVENT_DATA } from "@/lib/config";
 import { getFirebaseServices, isFirebaseConfigured } from "@/lib/firebase";
 import {
@@ -68,7 +67,6 @@ function reindexItems(items: AgendaItem[]): AgendaItem[] {
 
 export default function AdminBackstagePage() {
   const configured = isFirebaseConfigured();
-  const { locale, toggleLocale } = useLocale();
   const {
     event,
     isDemoMode,
@@ -101,18 +99,13 @@ export default function AdminBackstagePage() {
     isoToDatetimeLocal(event.rehearsalDateISO || event.eventDateISO)
   );
   const [venue, setVenue] = useState(event.venue);
-  const [venueSi, setVenueSi] = useState(event.venueSi);
   const [taglineSi, setTaglineSi] = useState(event.taglineSi);
   const [bannerEnabled, setBannerEnabled] = useState(event.announcement.enabled);
   const [bannerMessage, setBannerMessage] = useState(event.announcement.message);
-  const [bannerMessageSi, setBannerMessageSi] = useState(
-    event.announcement.messageSi ?? ""
-  );
 
   // Add Item Form state
   const [showAddForm, setShowAddForm] = useState(false);
   const [newTitle, setNewTitle] = useState("");
-  const [newTitleSi, setNewTitleSi] = useState("");
   const [newCategory, setNewCategory] = useState<ItemCategory>("Music");
   const [newPerformers, setNewPerformers] = useState("");
   const [newTime, setNewTime] = useState("19:00");
@@ -124,11 +117,9 @@ export default function AdminBackstagePage() {
       isoToDatetimeLocal(event.rehearsalDateISO || event.eventDateISO)
     );
     setVenue(event.venue);
-    setVenueSi(event.venueSi);
     setTaglineSi(event.taglineSi);
     setBannerEnabled(event.announcement.enabled);
     setBannerMessage(event.announcement.message);
-    setBannerMessageSi(event.announcement.messageSi ?? "");
   }, [event]);
 
   useEffect(() => {
@@ -388,17 +379,19 @@ export default function AdminBackstagePage() {
 
   const handleSaveSettingsAndBanner = (e: FormEvent) => {
     e.preventDefault();
+    const nextVenue = venue.trim();
+    const nextMessage = bannerMessage.trim();
     void commitChange(
       {
         ...event,
         eventDateISO: eventDateISO.trim(),
-        venue: venue.trim(),
-        venueSi: venueSi.trim(),
+        venue: nextVenue,
+        venueSi: event.venueSi || nextVenue,
         taglineSi: taglineSi.trim(),
         announcement: {
           enabled: bannerEnabled,
-          message: bannerMessage.trim(),
-          messageSi: bannerMessageSi.trim(),
+          message: nextMessage,
+          messageSi: nextMessage,
         },
       },
       "Event details & banner saved."
@@ -413,7 +406,6 @@ export default function AdminBackstagePage() {
       id: `item-${Date.now()}`,
       order: sortedItems.length + 1,
       title: newTitle.trim(),
-      titleSi: newTitleSi.trim() || undefined,
       category: newCategory,
       performers: newPerformers.trim(),
       plannedTime: newTime || "19:00",
@@ -423,7 +415,6 @@ export default function AdminBackstagePage() {
 
     const nextItems = reindexItems([...sortedItems, newItem]);
     setNewTitle("");
-    setNewTitleSi("");
     setNewPerformers("");
     setNewNotes("");
     setShowAddForm(false);
@@ -501,7 +492,7 @@ export default function AdminBackstagePage() {
       <div className="relative flex min-h-dvh flex-col">
         <StageBackground intense={false} />
 
-        <TopNav locale={locale} onToggleLocale={toggleLocale} />
+        <TopNav />
 
         <main className="mx-auto flex w-full max-w-md flex-1 items-center px-4 py-8">
           <form
@@ -596,7 +587,7 @@ export default function AdminBackstagePage() {
       <div className="relative flex min-h-dvh flex-col">
         <StageBackground intense={false} />
 
-        <TopNav locale={locale} onToggleLocale={toggleLocale} />
+        <TopNav />
 
         <main className="mx-auto flex w-full max-w-md flex-1 items-center px-4 py-8">
           <form
@@ -715,8 +706,6 @@ export default function AdminBackstagePage() {
       <StageBackground intense={false} />
 
       <TopNav
-        locale={locale}
-        onToggleLocale={toggleLocale}
         rightSlot={
           <>
             {saving && (
@@ -998,29 +987,17 @@ export default function AdminBackstagePage() {
               className="space-y-3 rounded-2xl border border-amber-400/30 bg-black/40 p-4"
             >
               <div className="grid gap-3 sm:grid-cols-2">
-                <div>
+                <div className="sm:col-span-2">
                   <label className="mb-1 block text-xs text-stone-400">
-                    Act Title (EN) *
+                    Act Title (English or සිංහල) *
                   </label>
                   <input
                     type="text"
                     required
                     value={newTitle}
                     onChange={(e) => setNewTitle(e.target.value)}
-                    placeholder="e.g., Solo Violin Recital"
+                    placeholder="e.g., Solo Violin Recital or ඒකල වයලීන වාදනය"
                     className="min-h-[44px] w-full rounded-xl border border-white/15 bg-black/50 px-3 text-sm text-stone-100 outline-none focus:border-amber-400"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs text-stone-400">
-                    Act Title (සිංහල - optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={newTitleSi}
-                    onChange={(e) => setNewTitleSi(e.target.value)}
-                    placeholder="ඒකල වයලීන වාදනය"
-                    className="font-sinhala min-h-[44px] w-full rounded-xl border border-white/15 bg-black/50 px-3 text-sm text-stone-100 outline-none focus:border-amber-400"
                   />
                 </div>
                 <div>
@@ -1222,12 +1199,12 @@ export default function AdminBackstagePage() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <div>
+            <div className="sm:col-span-2">
               <label
                 htmlFor="banner-en"
                 className="mb-1 block text-xs text-stone-400"
               >
-                Banner Message (EN)
+                Banner Message (English or සිංහල)
               </label>
               <input
                 id="banner-en"
@@ -1235,22 +1212,6 @@ export default function AdminBackstagePage() {
                 value={bannerMessage}
                 onChange={(e) => setBannerMessage(e.target.value)}
                 className="min-h-[44px] w-full rounded-xl border border-white/15 bg-black/40 px-3 text-sm text-stone-100 outline-none focus:border-amber-400"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="banner-si"
-                className="mb-1 block text-xs text-stone-400"
-              >
-                Banner Message (සිංහල)
-              </label>
-              <input
-                id="banner-si"
-                type="text"
-                value={bannerMessageSi}
-                onChange={(e) => setBannerMessageSi(e.target.value)}
-                className="font-sinhala min-h-[44px] w-full rounded-xl border border-white/15 bg-black/40 px-3 text-sm text-stone-100 outline-none focus:border-amber-400"
               />
             </div>
 
@@ -1276,7 +1237,7 @@ export default function AdminBackstagePage() {
                 htmlFor="event-venue"
                 className="mb-1 block text-xs text-stone-400"
               >
-                Venue (EN)
+                Venue (English or සිංහල)
               </label>
               <input
                 id="event-venue"
@@ -1287,23 +1248,7 @@ export default function AdminBackstagePage() {
               />
             </div>
 
-            <div>
-              <label
-                htmlFor="event-venue-si"
-                className="mb-1 block text-xs text-stone-400"
-              >
-                Venue (සිංහල)
-              </label>
-              <input
-                id="event-venue-si"
-                type="text"
-                value={venueSi}
-                onChange={(e) => setVenueSi(e.target.value)}
-                className="font-sinhala min-h-[44px] w-full rounded-xl border border-white/15 bg-black/40 px-3 text-sm text-stone-100 outline-none focus:border-amber-400"
-              />
-            </div>
-
-            <div>
+            <div className="sm:col-span-2">
               <label
                 htmlFor="event-tagline-si"
                 className="mb-1 block text-xs text-stone-400"
