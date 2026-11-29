@@ -54,7 +54,7 @@ export default function LandingPage() {
             <span className="h-px w-6 bg-amber-700/35 dark:bg-amber-400/40" />
           </div>
 
-          {/* Glowing Marquee Logo */}
+          {/* Ornate Landing Hero Logo (2026 included in artwork) */}
           <div className="relative px-2">
             <div
               aria-hidden="true"
@@ -63,16 +63,13 @@ export default function LandingPage() {
             <h1 className="relative flex justify-center">
               <span className="sr-only">පැදුර 2026</span>
               <img
-                src="/padura-logo.webp"
-                alt="පැදුර — 2026"
-                width={926}
-                height={455}
-                className="h-auto w-[195px] drop-shadow-[0_10px_24px_rgba(180,83,9,0.28)] dark:drop-shadow-[0_0_26px_rgba(245,158,11,0.4)] sm:w-[270px]"
+                src="/padura-hero-logo.webp"
+                alt="පැදුර 2026"
+                width={859}
+                height={532}
+                className="h-auto w-[225px] drop-shadow-[0_10px_24px_rgba(180,83,9,0.28)] dark:drop-shadow-[0_0_26px_rgba(245,158,11,0.38)] sm:w-[310px]"
               />
             </h1>
-            <p className="relative mt-1 text-center text-base font-bold tracking-[0.38em] text-amber-800 dark:text-amber-300 sm:text-xl">
-              2026
-            </p>
           </div>
 
           {/* Sinhala Tagline */}
