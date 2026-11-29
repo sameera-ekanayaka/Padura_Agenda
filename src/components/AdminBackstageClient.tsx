@@ -8,10 +8,10 @@ import {
   ArrowUp,
   Calendar,
   Check,
-  Clock,
   Database,
   Eye,
   EyeOff,
+  FileUp,
   KeyRound,
   Lock,
   Megaphone,
@@ -21,36 +21,30 @@ import {
   Radio,
   RotateCcw,
   Save,
+  Search,
   ShieldAlert,
   Trash2,
   Undo2,
   Wrench,
+  X,
 } from "lucide-react";
+import { BulkLineupImporter } from "@/components/BulkLineupImporter";
 import { StageBackground } from "@/components/StageBackground";
 import { TopNav } from "@/components/TopNav";
 import { VenueQRCode } from "@/components/VenueQRCode";
 import { usePaduraEvent } from "@/hooks/usePaduraEvent";
 import { DEFAULT_EVENT_DATA, DEFAULT_REHEARSAL_VENUE } from "@/lib/config";
 import { isFirebaseConfigured } from "@/lib/firebase";
+import type { ImportedActDraft } from "@/lib/lineupImport";
 import {
   datetimeLocalToColomboISO,
-  formatAdjustedTime,
   isoToDatetimeLocal,
 } from "@/lib/time";
 import type {
   AgendaItem,
-  ItemCategory,
   ItemStatus,
   PaduraEventDoc,
 } from "@/types/event";
-
-const CATEGORIES: ItemCategory[] = [
-  "Ceremony",
-  "Drama",
-  "Music",
-  "Dance",
-  "Art",
-];
 
 function reindexItems(items: AgendaItem[]): AgendaItem[] {
   return items.map((item, idx) => ({ ...item, order: idx + 1 }));
@@ -90,13 +84,12 @@ export default function AdminBackstagePage() {
   const [bannerEnabled, setBannerEnabled] = useState(event.announcement.enabled);
   const [bannerMessage, setBannerMessage] = useState(event.announcement.message);
 
-  // Add Item Form state
+  // Add Item Form & Bulk Importer & Search state
   const [showAddForm, setShowAddForm] = useState(false);
+  const [showImporter, setShowImporter] = useState(false);
+  const [lineupSearch, setLineupSearch] = useState("");
   const [newTitle, setNewTitle] = useState("");
-  const [newCategory, setNewCategory] = useState<ItemCategory>("Music");
-  const [newPerformers, setNewPerformers] = useState("");
   const [newTime, setNewTime] = useState("19:00");
-  const [newNotes, setNewNotes] = useState("");
 
   useEffect(() => {
     setEventDateISO(event.eventDateISO);
@@ -259,14 +252,6 @@ export default function AdminBackstagePage() {
     showFeedback("Already at the beginning of the lineup.");
   };
 
-  const handleDelayShift = (delta: number | "clear") => {
-    const nextDelay = delta === "clear" ? 0 : Math.max(0, event.delayMinutes + delta);
-    void commitChange(
-      { ...event, delayMinutes: nextDelay },
-      nextDelay === 0 ? "Stage delay cleared." : `Stage delay set to +${nextDelay} min.`
-    );
-  };
-
   const handleModeToggle = (mode: "live" | "rehearsal") => {
     void commitChange(
       { ...event, mode },
@@ -333,26 +318,53 @@ export default function AdminBackstagePage() {
 
   const handleAddItem = (e: FormEvent) => {
     e.preventDefault();
-    if (!newTitle.trim() || !newPerformers.trim()) return;
+    if (!newTitle.trim()) return;
 
     const newItem: AgendaItem = {
       id: `item-${Date.now()}`,
       order: sortedItems.length + 1,
       title: newTitle.trim(),
-      category: newCategory,
-      performers: newPerformers.trim(),
+      category: "Music",
+      performers: "",
       plannedTime: newTime || "19:00",
       status: "upcoming",
-      stageNotes: newNotes.trim() || undefined,
     };
 
     const nextItems = reindexItems([...sortedItems, newItem]);
     setNewTitle("");
-    setNewPerformers("");
-    setNewNotes("");
     setShowAddForm(false);
 
     void commitChange({ ...event, items: nextItems }, `Added "${newItem.title}".`);
+  };
+
+  const handleBulkImport = (
+    drafts: ImportedActDraft[],
+    mode: "replace" | "append"
+  ) => {
+    if (drafts.length === 0) return;
+    const baseTimestamp = Date.now();
+    const created: AgendaItem[] = drafts.map((draft, idx) => ({
+      id: `item-${baseTimestamp}-${idx}`,
+      order: idx + 1,
+      title: draft.title.trim(),
+      category: "Music",
+      performers: "",
+      plannedTime: draft.plannedTime || "19:00",
+      status: "upcoming",
+    }));
+
+    const nextItems =
+      mode === "replace"
+        ? reindexItems(created)
+        : reindexItems([...sortedItems, ...created]);
+
+    setShowImporter(false);
+    void commitChange(
+      { ...event, delayMinutes: 0, items: nextItems },
+      mode === "replace"
+        ? `Replaced lineup with ${created.length} items.`
+        : `Appended ${created.length} items to lineup.`
+    );
   };
 
   const handleMoveItem = (index: number, direction: -1 | 1) => {
@@ -683,20 +695,6 @@ export default function AdminBackstagePage() {
             <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-800 dark:text-amber-300">
               1-Tap Stage Controls
             </h2>
-            <span className="tabular-nums text-xs font-semibold text-stone-700 dark:text-stone-300">
-              Delay:{" "}
-              <span
-                className={
-                  event.delayMinutes > 0
-                    ? "text-orange-700 dark:text-orange-300"
-                    : "text-emerald-700 dark:text-emerald-300"
-                }
-              >
-                {event.delayMinutes > 0
-                  ? `+${event.delayMinutes} min`
-                  : "On Time (0m)"}
-              </span>
-            </span>
           </div>
 
           {/* Current vs Next summary */}
@@ -746,35 +744,6 @@ export default function AdminBackstagePage() {
               <span>Step Back</span>
             </button>
           </div>
-
-          {/* Delay Shifter */}
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="mr-1 flex items-center gap-1 text-xs font-medium text-stone-600 dark:text-stone-400">
-              <Clock className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
-              Shift Schedule:
-            </span>
-            <button
-              type="button"
-              onClick={() => handleDelayShift(5)}
-              className="min-h-[44px] rounded-xl border border-orange-500/40 bg-orange-100 px-4 text-xs font-bold text-orange-900 hover:bg-orange-200/80 active:scale-[0.97] dark:border-orange-400/35 dark:bg-orange-500/15 dark:text-orange-200 dark:hover:bg-orange-500/25"
-            >
-              +5m
-            </button>
-            <button
-              type="button"
-              onClick={() => handleDelayShift(10)}
-              className="min-h-[44px] rounded-xl border border-orange-500/40 bg-orange-100 px-4 text-xs font-bold text-orange-900 hover:bg-orange-200/80 active:scale-[0.97] dark:border-orange-400/35 dark:bg-orange-500/15 dark:text-orange-200 dark:hover:bg-orange-500/25"
-            >
-              +10m
-            </button>
-            <button
-              type="button"
-              onClick={() => handleDelayShift("clear")}
-              className="min-h-[44px] rounded-xl border border-stone-300 bg-white px-4 text-xs font-semibold text-stone-700 hover:bg-stone-100 active:scale-[0.97] dark:border-white/15 dark:bg-white/[0.05] dark:text-stone-300 dark:hover:bg-white/10"
-            >
-              Clear
-            </button>
-          </div>
         </section>
 
         {/* Lineup Manager */}
@@ -783,22 +752,48 @@ export default function AdminBackstagePage() {
             <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-800 dark:text-amber-300">
               Lineup Manager ({sortedItems.length} items)
             </h2>
-            <button
-              type="button"
-              onClick={() => setShowAddForm((prev) => !prev)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 text-xs font-bold text-white hover:bg-amber-600 dark:bg-amber-400 dark:text-stone-950 dark:hover:bg-amber-300"
-            >
-              <Plus className="h-4 w-4" />
-              <span>{showAddForm ? "Close Form" : "Add Act"}</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowImporter((prev) => !prev);
+                  setShowAddForm(false);
+                }}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-amber-900/20 bg-white px-3.5 text-xs font-bold text-stone-800 transition hover:border-amber-600/50 dark:border-white/15 dark:bg-white/[0.06] dark:text-stone-100 dark:hover:border-amber-400/50"
+              >
+                <FileUp className="h-4 w-4 text-amber-700 dark:text-amber-300" />
+                <span>{showImporter ? "Close Import" : "Import PDF / List"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAddForm((prev) => !prev);
+                  setShowImporter(false);
+                }}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 text-xs font-bold text-white hover:bg-amber-600 dark:bg-amber-400 dark:text-stone-950 dark:hover:bg-amber-300"
+              >
+                <Plus className="h-4 w-4" />
+                <span>{showAddForm ? "Close Form" : "Add Act"}</span>
+              </button>
+            </div>
           </div>
+
+          {showImporter && (
+            <BulkLineupImporter
+              existingCount={sortedItems.length}
+              busy={saving}
+              onImport={handleBulkImport}
+              onClose={() => setShowImporter(false)}
+            />
+          )}
 
           {showAddForm && (
             <form
               onSubmit={handleAddItem}
               className="space-y-3 rounded-2xl border border-amber-600/25 bg-amber-50/70 p-4 dark:border-amber-400/30 dark:bg-black/40"
             >
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-3 sm:grid-cols-3">
                 <div className="sm:col-span-2">
                   <label className="mb-1 block text-xs text-stone-600 dark:text-stone-400">
                     Act Title (English or සිංහල) *
@@ -814,62 +809,16 @@ export default function AdminBackstagePage() {
                 </div>
                 <div>
                   <label className="mb-1 block text-xs text-stone-600 dark:text-stone-400">
-                    Performers *
+                    Planned Time (24h)
                   </label>
                   <input
-                    type="text"
+                    type="time"
                     required
-                    value={newPerformers}
-                    onChange={(e) => setNewPerformers(e.target.value)}
-                    placeholder="e.g., 2nd Year Music Crew"
-                    className="min-h-[44px] w-full rounded-xl border border-amber-900/20 bg-white px-3 text-sm text-stone-900 outline-none focus:border-amber-600 dark:border-white/15 dark:bg-black/50 dark:text-stone-100 dark:focus:border-amber-400"
+                    value={newTime}
+                    onChange={(e) => setNewTime(e.target.value)}
+                    className="tabular-nums min-h-[44px] w-full rounded-xl border border-amber-900/20 bg-white px-3 text-sm text-stone-900 outline-none focus:border-amber-600 dark:border-white/15 dark:bg-black/50 dark:text-stone-100 dark:focus:border-amber-400 dark:[color-scheme:dark]"
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="mb-1 block text-xs text-stone-600 dark:text-stone-400">
-                      Category
-                    </label>
-                    <select
-                      value={newCategory}
-                      onChange={(e) =>
-                        setNewCategory(e.target.value as ItemCategory)
-                      }
-                      className="min-h-[44px] w-full rounded-xl border border-amber-900/20 bg-white px-3 text-sm text-stone-900 outline-none focus:border-amber-600 dark:border-white/15 dark:bg-[#12070d] dark:text-stone-100 dark:focus:border-amber-400"
-                    >
-                      {CATEGORIES.map((cat) => (
-                        <option key={cat} value={cat}>
-                          {cat}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-xs text-stone-600 dark:text-stone-400">
-                      Planned Time (24h)
-                    </label>
-                    <input
-                      type="time"
-                      required
-                      value={newTime}
-                      onChange={(e) => setNewTime(e.target.value)}
-                      className="tabular-nums min-h-[44px] w-full rounded-xl border border-amber-900/20 bg-white px-3 text-sm text-stone-900 outline-none focus:border-amber-600 dark:border-white/15 dark:bg-black/50 dark:text-stone-100 dark:focus:border-amber-400"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs text-stone-600 dark:text-stone-400">
-                  Stage Notes (mics, props, lighting)
-                </label>
-                <textarea
-                  rows={2}
-                  value={newNotes}
-                  onChange={(e) => setNewNotes(e.target.value)}
-                  placeholder="Optional backstage/FOH cue notes..."
-                  className="w-full rounded-xl border border-amber-900/20 bg-white p-3 text-sm text-stone-900 outline-none focus:border-amber-600 dark:border-white/15 dark:bg-black/50 dark:text-stone-100 dark:focus:border-amber-400"
-                />
               </div>
 
               <button
@@ -882,107 +831,130 @@ export default function AdminBackstagePage() {
             </form>
           )}
 
-          {/* Reorder / Toggle Delay / Delete List */}
-          <div className="space-y-2.5">
-            {sortedItems.map((item, idx) => (
-              <div
-                key={item.id}
-                className={`flex flex-col gap-3 rounded-xl border p-3 sm:flex-row sm:items-center sm:justify-between ${item.status === "ongoing"
-                  ? "border-rose-500/45 bg-rose-50/90 dark:border-rose-500/50 dark:bg-rose-950/30"
-                  : "border-amber-900/12 bg-white/80 dark:border-white/10 dark:bg-black/30"
-                  }`}
-              >
-                <div className="min-w-0 flex-1 space-y-0.5">
-                  <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className="tabular-nums font-bold text-amber-800 dark:text-amber-300">
-                      #{String(item.order).padStart(2, "0")}
-                    </span>
-                    <span className="tabular-nums text-stone-700 dark:text-stone-300">
-                      {formatAdjustedTime(item.plannedTime, event.delayMinutes)}
-                    </span>
-                    <span className="rounded bg-stone-200/80 px-1.5 py-0.5 text-[10px] text-stone-700 dark:bg-white/10 dark:text-stone-300">
-                      {item.category}
-                    </span>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${item.status === "ongoing"
-                        ? "bg-rose-500/15 text-rose-800 dark:bg-rose-500/25 dark:text-rose-200"
-                        : item.status === "delayed"
-                          ? "bg-orange-500/15 text-orange-900 dark:bg-orange-500/25 dark:text-orange-200"
-                          : item.status === "previous"
-                            ? "bg-stone-200 text-stone-600 dark:bg-white/10 dark:text-stone-400"
-                            : "bg-amber-500/15 text-amber-900 dark:bg-amber-400/15 dark:text-amber-200"
+          {/* Search bar for 50+ acts */}
+          {sortedItems.length > 0 && (
+            <div className="relative">
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400 dark:text-stone-500"
+              />
+              <input
+                type="text"
+                value={lineupSearch}
+                onChange={(e) => setLineupSearch(e.target.value)}
+                placeholder="Search lineup by # or act title..."
+                aria-label="Search backstage lineup by number or title"
+                className="min-h-[42px] w-full rounded-xl border border-amber-900/15 bg-white/85 pl-9 pr-9 text-sm text-stone-900 placeholder:text-stone-400 outline-none focus:border-amber-600 dark:border-white/12 dark:bg-black/40 dark:text-stone-100 dark:placeholder:text-stone-500 dark:focus:border-amber-400"
+              />
+              {lineupSearch && (
+                <button
+                  type="button"
+                  onClick={() => setLineupSearch("")}
+                  aria-label="Clear lineup search"
+                  className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-200/70 hover:text-stone-800 dark:text-stone-400 dark:hover:bg-white/10 dark:hover:text-stone-200"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Compact Reorder / Status / Delete List (Number & Title only) */}
+          <div className="divide-y divide-amber-900/10 overflow-hidden rounded-xl border border-amber-900/12 bg-white/75 dark:divide-white/10 dark:border-white/10 dark:bg-black/30">
+            {sortedItems
+              .filter((item) => {
+                const q = lineupSearch.trim().toLowerCase();
+                if (!q) return true;
+                const numStr = String(item.order);
+                const padded = numStr.padStart(2, "0");
+                return (
+                  item.title.toLowerCase().includes(q) ||
+                  numStr.includes(q) ||
+                  `#${padded}`.includes(q) ||
+                  padded.includes(q)
+                );
+              })
+              .map((item) => {
+                const idx = sortedItems.findIndex((x) => x.id === item.id);
+                return (
+                  <div
+                    key={item.id}
+                    className={`flex flex-col gap-2.5 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between ${
+                      item.status === "ongoing"
+                        ? "border-l-[3px] border-l-rose-500 bg-rose-50/90 dark:bg-rose-950/35"
+                        : ""
+                    }`}
+                  >
+                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                      <span className="tabular-nums shrink-0 rounded-md bg-amber-900/10 px-2 py-0.5 text-xs font-bold text-amber-800 dark:bg-white/10 dark:text-amber-300">
+                        #{String(item.order).padStart(2, "0")}
+                      </span>
+                      <p className="min-w-0 flex-1 truncate text-sm font-semibold text-stone-900 dark:text-stone-100">
+                        {item.title}
+                      </p>
+                    </div>
+
+                    {/* Item Controls */}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <select
+                        aria-label={`Status for ${item.title}`}
+                        value={item.status}
+                        onChange={(e) =>
+                          handleSetItemStatus(item.id, e.target.value as ItemStatus)
+                        }
+                        className="min-h-[38px] rounded-lg border border-amber-900/15 bg-white px-2 text-xs text-stone-800 outline-none focus:border-amber-600 dark:border-white/15 dark:bg-[#12070d] dark:text-stone-200 dark:focus:border-amber-400"
+                      >
+                        <option value="upcoming">Upcoming</option>
+                        <option value="ongoing">Live Now</option>
+                        <option value="previous">Previous</option>
+                        <option value="delayed">Delayed</option>
+                      </select>
+
+                      <button
+                        type="button"
+                        title="Toggle Delayed"
+                        onClick={() => handleToggleDelayed(item.id)}
+                        className={`inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border px-2 text-xs font-semibold ${
+                          item.status === "delayed"
+                            ? "border-orange-500/50 bg-orange-100 text-orange-900 dark:border-orange-400/60 dark:bg-orange-500/25 dark:text-orange-200"
+                            : "border-stone-300 bg-white text-stone-600 hover:border-orange-400/60 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-300 dark:hover:border-orange-400/40"
                         }`}
-                    >
-                      {item.status}
-                    </span>
+                      >
+                        <PauseCircle className="h-4 w-4" />
+                      </button>
+
+                      <button
+                        type="button"
+                        title="Move Up"
+                        disabled={idx === 0}
+                        onClick={() => handleMoveItem(idx, -1)}
+                        className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-600 hover:border-amber-500/50 disabled:opacity-30 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-300 dark:hover:border-amber-400/40"
+                      >
+                        <ArrowUp className="h-4 w-4" />
+                      </button>
+
+                      <button
+                        type="button"
+                        title="Move Down"
+                        disabled={idx === sortedItems.length - 1}
+                        onClick={() => handleMoveItem(idx, 1)}
+                        className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-600 hover:border-amber-500/50 disabled:opacity-30 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-300 dark:hover:border-amber-400/40"
+                      >
+                        <ArrowDown className="h-4 w-4" />
+                      </button>
+
+                      <button
+                        type="button"
+                        title="Delete Item"
+                        onClick={() => handleDeleteItem(item.id, item.title)}
+                        className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border border-stone-300 bg-white text-rose-600 hover:border-rose-400/60 hover:bg-rose-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-rose-300 dark:hover:border-rose-400/50 dark:hover:bg-rose-500/20"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
-                  <p className="truncate text-sm font-semibold text-stone-900 dark:text-stone-100">
-                    {item.title}
-                  </p>
-                  <p className="truncate text-xs text-stone-600 dark:text-stone-400">
-                    {item.performers}
-                  </p>
-                </div>
-
-                {/* Item Controls */}
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <select
-                    aria-label={`Status for ${item.title}`}
-                    value={item.status}
-                    onChange={(e) =>
-                      handleSetItemStatus(item.id, e.target.value as ItemStatus)
-                    }
-                    className="min-h-[40px] rounded-lg border border-amber-900/15 bg-white px-2 text-xs text-stone-800 outline-none focus:border-amber-600 dark:border-white/15 dark:bg-[#12070d] dark:text-stone-200 dark:focus:border-amber-400"
-                  >
-                    <option value="upcoming">Upcoming</option>
-                    <option value="ongoing">Live Now</option>
-                    <option value="previous">Previous</option>
-                    <option value="delayed">Delayed</option>
-                  </select>
-
-                  <button
-                    type="button"
-                    title="Toggle Delayed"
-                    onClick={() => handleToggleDelayed(item.id)}
-                    className={`inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border px-2 text-xs font-semibold ${item.status === "delayed"
-                      ? "border-orange-500/50 bg-orange-100 text-orange-900 dark:border-orange-400/60 dark:bg-orange-500/25 dark:text-orange-200"
-                      : "border-stone-300 bg-white text-stone-600 hover:border-orange-400/60 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-300 dark:hover:border-orange-400/40"
-                      }`}
-                  >
-                    <PauseCircle className="h-4 w-4" />
-                  </button>
-
-                  <button
-                    type="button"
-                    title="Move Up"
-                    disabled={idx === 0}
-                    onClick={() => handleMoveItem(idx, -1)}
-                    className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-600 hover:border-amber-500/50 disabled:opacity-30 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-300 dark:hover:border-amber-400/40"
-                  >
-                    <ArrowUp className="h-4 w-4" />
-                  </button>
-
-                  <button
-                    type="button"
-                    title="Move Down"
-                    disabled={idx === sortedItems.length - 1}
-                    onClick={() => handleMoveItem(idx, 1)}
-                    className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-600 hover:border-amber-500/50 disabled:opacity-30 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-300 dark:hover:border-amber-400/40"
-                  >
-                    <ArrowDown className="h-4 w-4" />
-                  </button>
-
-                  <button
-                    type="button"
-                    title="Delete Item"
-                    onClick={() => handleDeleteItem(item.id, item.title)}
-                    className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-stone-300 bg-white text-rose-600 hover:border-rose-400/60 hover:bg-rose-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-rose-300 dark:hover:border-rose-400/50 dark:hover:bg-rose-500/20"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-            ))}
+                );
+              })}
           </div>
         </section>
 
