@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { doc, onSnapshot, setDoc } from "firebase/firestore";
 import {
   CACHE_STORAGE_KEY,
   DEFAULT_EVENT_DATA,
@@ -151,46 +150,55 @@ export function usePaduraEvent(): UsePaduraEventResult {
       };
     }
 
-    const { db } = getFirebaseServices();
-    if (!db) {
-      setLoading(false);
-      return;
-    }
+    let cancelled = false;
+    let unsubscribe: (() => void) | undefined;
 
-    const docRef = doc(db, EVENT_DOC_COLLECTION, EVENT_DOC_ID);
-
-    // Single onSnapshot listener with proper unsubscribe cleanup
-    const unsubscribe = onSnapshot(
-      docRef,
-      { includeMetadataChanges: true },
-      (snapshot) => {
-        setLoading(false);
-        setError(null);
-
-        if (snapshot.exists()) {
-          const normalized = normalizeEventDoc(
-            snapshot.data() as Partial<PaduraEventDoc>
-          );
-          setEvent(normalized);
-          setDocExistsInFirestore(true);
-          writeCachedEvent(normalized);
-          setLastSyncedAt(new Date().toISOString());
-          setUsingCache(snapshot.metadata.fromCache);
-        } else {
-          setDocExistsInFirestore(false);
-          // Keep cached or default schedule until committee seeds Firestore
-          setUsingCache(snapshot.metadata.fromCache);
-        }
-      },
-      (err) => {
-        setLoading(false);
-        setUsingCache(true);
-        setError(err.message || "Unable to connect to live schedule.");
+    (async () => {
+      const { db } = await getFirebaseServices();
+      if (cancelled || !db) {
+        if (!cancelled) setLoading(false);
+        return;
       }
-    );
+
+      const { doc, onSnapshot } = await import("firebase/firestore");
+      if (cancelled) return;
+
+      const docRef = doc(db, EVENT_DOC_COLLECTION, EVENT_DOC_ID);
+
+      // Single onSnapshot listener with proper unsubscribe cleanup
+      unsubscribe = onSnapshot(
+        docRef,
+        { includeMetadataChanges: true },
+        (snapshot) => {
+          setLoading(false);
+          setError(null);
+
+          if (snapshot.exists()) {
+            const normalized = normalizeEventDoc(
+              snapshot.data() as Partial<PaduraEventDoc>
+            );
+            setEvent(normalized);
+            setDocExistsInFirestore(true);
+            writeCachedEvent(normalized);
+            setLastSyncedAt(new Date().toISOString());
+            setUsingCache(snapshot.metadata.fromCache);
+          } else {
+            setDocExistsInFirestore(false);
+            // Keep cached or default schedule until committee seeds Firestore
+            setUsingCache(snapshot.metadata.fromCache);
+          }
+        },
+        (err) => {
+          setLoading(false);
+          setUsingCache(true);
+          setError(err.message || "Unable to connect to live schedule.");
+        }
+      );
+    })();
 
     return () => {
-      unsubscribe();
+      cancelled = true;
+      unsubscribe?.();
     };
   }, [configured]);
 
@@ -210,11 +218,12 @@ export function usePaduraEvent(): UsePaduraEventResult {
         return;
       }
 
-      const { db } = getFirebaseServices();
+      const { db } = await getFirebaseServices();
       if (!db) {
         throw new Error("Firestore is not initialized.");
       }
 
+      const { doc, setDoc } = await import("firebase/firestore");
       const docRef = doc(db, EVENT_DOC_COLLECTION, EVENT_DOC_ID);
       await setDoc(docRef, payload);
       setDocExistsInFirestore(true);

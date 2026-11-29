@@ -1,14 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import {
-  GoogleAuthProvider,
-  onAuthStateChanged,
-  signInWithEmailAndPassword,
-  signInWithPopup,
-  signOut,
-  type User,
-} from "firebase/auth";
+import type { User } from "firebase/auth";
 import {
   AlertTriangle,
   ArrowDown,
@@ -150,18 +143,29 @@ export default function AdminBackstagePage() {
       return;
     }
 
-    const { auth } = getFirebaseServices();
-    if (!auth) {
-      setAuthChecking(false);
-      return;
-    }
+    let cancelled = false;
+    let unsubscribe: (() => void) | undefined;
 
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-      setUser(firebaseUser);
-      setAuthChecking(false);
-    });
+    (async () => {
+      const { auth } = await getFirebaseServices();
+      if (cancelled || !auth) {
+        if (!cancelled) setAuthChecking(false);
+        return;
+      }
 
-    return () => unsubscribe();
+      const { onAuthStateChanged } = await import("firebase/auth");
+      if (cancelled) return;
+
+      unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+        setUser(firebaseUser);
+        setAuthChecking(false);
+      });
+    })();
+
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
   }, [configured]);
 
   const showFeedback = (msg: string) => {
@@ -226,8 +230,9 @@ export default function AdminBackstagePage() {
     setAuthError(null);
     setAuthBusy(true);
     try {
-      const { auth } = getFirebaseServices();
+      const { auth } = await getFirebaseServices();
       if (!auth) throw new Error("Firebase Auth not configured.");
+      const { signInWithEmailAndPassword } = await import("firebase/auth");
       await signInWithEmailAndPassword(auth, email.trim(), password);
     } catch (err) {
       setAuthError(
@@ -242,8 +247,11 @@ export default function AdminBackstagePage() {
     setAuthError(null);
     setAuthBusy(true);
     try {
-      const { auth } = getFirebaseServices();
+      const { auth } = await getFirebaseServices();
       if (!auth) throw new Error("Firebase Auth not configured.");
+      const { GoogleAuthProvider, signInWithPopup } = await import(
+        "firebase/auth"
+      );
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: "select_account" });
       await signInWithPopup(auth, provider);
@@ -257,8 +265,11 @@ export default function AdminBackstagePage() {
   };
 
   const handleLogout = async () => {
-    const { auth } = getFirebaseServices();
-    if (auth) await signOut(auth);
+    const { auth } = await getFirebaseServices();
+    if (auth) {
+      const { signOut } = await import("firebase/auth");
+      await signOut(auth);
+    }
   };
 
   const sortedItems = [...event.items].sort((a, b) => a.order - b.order);
