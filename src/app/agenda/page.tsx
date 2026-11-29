@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AlertTriangle, WifiOff } from "lucide-react";
 import { StageBackground } from "@/components/StageBackground";
 import { TopNav } from "@/components/TopNav";
+import { SpotlightCarousel } from "@/components/SpotlightCarousel";
 import { PerformerPrepTracker } from "@/components/PerformerPrepTracker";
 import { LineupList } from "@/components/LineupList";
 import { usePaduraEvent } from "@/hooks/usePaduraEvent";
@@ -68,6 +69,13 @@ export default function LiveAgendaPage() {
           </div>
         ) : (
           <>
+            {/* Spotlight Carousel */}
+            <SpotlightCarousel
+              items={event.items}
+              delayMinutes={event.delayMinutes}
+              selectedActId={selectedActId}
+            />
+
             {/* Performer Prep Tracker */}
             <PerformerPrepTracker
               items={event.items}

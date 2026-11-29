@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Clock, Disc3, History, Sparkles, Users } from "lucide-react";
+import { Clock, Disc3, History, Users } from "lucide-react";
 import { formatAdjustedTime } from "@/lib/time";
 import { t } from "@/lib/i18n";
 import type { AgendaItem } from "@/types/event";
@@ -95,12 +95,7 @@ export function SpotlightCarousel({
 
   return (
     <section aria-label={copy.spotlightHeading} className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-amber-800 dark:text-amber-300/90">
-          <Sparkles className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
-          <span>{copy.spotlightHeading}</span>
-        </h2>
-
+      <div className="flex flex-wrap items-center justify-start gap-2">
         {/* Quick-jump pills */}
         <div
           role="tablist"
