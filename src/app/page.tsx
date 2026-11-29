@@ -65,8 +65,8 @@ export default function LandingPage() {
               <img
                 src="/padura-hero-logo.webp"
                 alt="පැදුර 2026"
-                width={859}
-                height={532}
+                width={860}
+                height={533}
                 className="h-auto w-[225px] drop-shadow-[0_10px_24px_rgba(180,83,9,0.28)] dark:drop-shadow-[0_0_26px_rgba(245,158,11,0.38)] sm:w-[310px]"
               />
             </h1>
