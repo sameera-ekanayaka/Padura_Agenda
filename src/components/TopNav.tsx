@@ -29,15 +29,6 @@ export function TopNav({ rightSlot }: TopNavProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-amber-900/10 bg-[#fbf6ef]/85 backdrop-blur-md transition-colors duration-200 dark:border-white/10 dark:bg-[#0b0408]/85">
       <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-3 py-2 sm:px-4">
-        {/* Brand emblem on wider screens */}
-        <Link
-          href="/"
-          className="hidden min-h-[44px] items-center gap-2 rounded-full px-2 text-sm font-semibold tracking-wide text-amber-800 sm:inline-flex dark:text-amber-300"
-        >
-          <span className="inline-block h-2 w-2 rounded-full bg-amber-500 shadow-[0_0_10px_#f59e0b] dark:bg-amber-400 dark:shadow-[0_0_10px_#fbbf24]" />
-          <span className="font-sinhala">පැදුර 2026</span>
-        </Link>
-
         {/* Pill Segmented Navigation: Home | Agenda */}
         <nav
           aria-label="Primary navigation"

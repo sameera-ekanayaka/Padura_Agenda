@@ -7,7 +7,7 @@ export const TRANSLATIONS = {
     subtitle: "A Night of Drama, Music, Dance & Art",
     countdownHeading: "Curtain Rises In",
     rehearsalCountdownHeading: "Rehearsal Starts In",
-    rehearsalTag: "Rehearsal Mode",
+    rehearsalTag: "Rehearsal",
     days: "Days",
     hours: "Hours",
     mins: "Mins",
