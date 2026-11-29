@@ -255,6 +255,7 @@ export default function AdminBackstagePage() {
       setPinUnlocked(true);
       setUsingDefaultPin(Boolean(data.usingDefaultPin));
       setPinInput("");
+      window.dispatchEvent(new Event("padura-backstage-auth-change"));
     } catch {
       setPinError("Unable to verify PIN. Check connection.");
     } finally {
@@ -267,6 +268,7 @@ export default function AdminBackstagePage() {
     setPinUnlocked(false);
     setPinInput("");
     setPinError(null);
+    window.dispatchEvent(new Event("padura-backstage-auth-change"));
   };
 
   const sortedItems = [...event.items].sort((a, b) => a.order - b.order);

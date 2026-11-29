@@ -1,43 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { AlertTriangle, WifiOff } from "lucide-react";
 import { StageBackground } from "@/components/StageBackground";
 import { TopNav } from "@/components/TopNav";
 import { SpotlightCarousel } from "@/components/SpotlightCarousel";
-import { PerformerPrepTracker } from "@/components/PerformerPrepTracker";
 import { LineupList } from "@/components/LineupList";
 import { usePaduraEvent } from "@/hooks/usePaduraEvent";
-import { PREP_ACT_STORAGE_KEY } from "@/lib/config";
 import { t } from "@/lib/i18n";
 
 export default function LiveAgendaPage() {
   const { event, loading, isOfflineCached, isDemoMode } = usePaduraEvent();
   const copy = t("en");
-
-  const [selectedActId, setSelectedActId] = useState<string>("");
-
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(PREP_ACT_STORAGE_KEY);
-      if (saved) setSelectedActId(saved);
-    } catch {
-      // Ignore storage error
-    }
-  }, []);
-
-  const handleSelectAct = (actId: string) => {
-    setSelectedActId(actId);
-    try {
-      if (actId) {
-        window.localStorage.setItem(PREP_ACT_STORAGE_KEY, actId);
-      } else {
-        window.localStorage.removeItem(PREP_ACT_STORAGE_KEY);
-      }
-    } catch {
-      // Ignore storage error
-    }
-  };
 
   return (
     <div className="relative min-h-dvh pb-12">
@@ -45,7 +18,7 @@ export default function LiveAgendaPage() {
 
       <TopNav />
 
-      <main className="mx-auto w-full max-w-3xl space-y-6 px-4 pt-4">
+      <main className="mx-auto w-full max-w-3xl space-y-5 px-4 pt-4">
         {(isOfflineCached || isDemoMode) && (
           <div className="flex flex-wrap items-center justify-end gap-2">
             {isOfflineCached && (
@@ -64,29 +37,16 @@ export default function LiveAgendaPage() {
         )}
 
         {loading && event.items.length === 0 ? (
-          <div className="glass-card rounded-2xl p-8 text-center text-sm text-stone-600 dark:text-stone-300">
+          <div className="glass-card rounded-2xl p-6 text-center text-xs text-stone-600 dark:text-stone-300 sm:text-sm">
             Loading live stage schedule...
           </div>
         ) : (
           <>
             {/* Spotlight Carousel */}
-            <SpotlightCarousel
-              items={event.items}
-              selectedActId={selectedActId}
-            />
-
-            {/* Performer Prep Tracker */}
-            <PerformerPrepTracker
-              items={event.items}
-              selectedActId={selectedActId}
-              onSelectAct={handleSelectAct}
-            />
+            <SpotlightCarousel items={event.items} />
 
             {/* Full Lineup List */}
-            <LineupList
-              items={event.items}
-              selectedActId={selectedActId}
-            />
+            <LineupList items={event.items} />
           </>
         )}
       </main>

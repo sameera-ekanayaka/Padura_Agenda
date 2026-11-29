@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   ADMIN_PIN_COOKIE,
   createAdminPinToken,
+  getConfiguredBackstagePath,
   isUsingDefaultPin,
   verifyAdminPinToken,
   verifyPinConstantTime,
@@ -27,6 +28,7 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json({
     unlocked,
+    backstagePath: unlocked ? getConfiguredBackstagePath() : null,
     usingDefaultPin: isUsingDefaultPin(),
   });
 }
@@ -92,6 +94,7 @@ export async function POST(req: NextRequest) {
 
   const res = NextResponse.json({
     unlocked: true,
+    backstagePath: getConfiguredBackstagePath(),
     usingDefaultPin: isUsingDefaultPin(),
   });
 

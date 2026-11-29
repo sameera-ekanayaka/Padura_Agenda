@@ -8,14 +8,12 @@ import type { AgendaItem } from "@/types/event";
 
 interface SpotlightCarouselProps {
   items: AgendaItem[];
-  selectedActId: string;
 }
 
 type SlotKey = "previous" | "ongoing" | "upcoming";
 
 export function SpotlightCarousel({
   items,
-  selectedActId,
 }: SpotlightCarouselProps) {
   const copy = t("en");
   const cardRefs = useRef<Record<SlotKey, HTMLDivElement | null>>({
@@ -108,7 +106,7 @@ export function SpotlightCarousel({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => scrollToSlot(slot.key)}
-                className={`min-h-[36px] rounded-lg px-3 py-1 text-xs font-semibold transition ${
+                className={`min-h-[30px] rounded-lg px-2.5 py-0.5 text-[11px] font-semibold transition ${
                   isActive
                     ? slot.key === "ongoing"
                       ? "bg-rose-500/15 text-rose-800 ring-1 ring-rose-500/40 dark:bg-rose-500/25 dark:text-rose-200 dark:ring-rose-400/50"
@@ -124,11 +122,10 @@ export function SpotlightCarousel({
       </div>
 
       {/* Vertical Stack of Spotlight Cards */}
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2">
         {slots.map((slot) => {
           const isOngoing = slot.key === "ongoing";
           const isPrevious = slot.key === "previous";
-          const isYourAct = slot.item && slot.item.id === selectedActId;
           const displayTitle = slot.item?.title;
 
           return (
@@ -139,56 +136,50 @@ export function SpotlightCarousel({
               }}
               layout
               transition={{ duration: 0.25 }}
-              className={`w-full rounded-2xl p-4 ${
+              className={`w-full rounded-xl p-3 ${
                 isOngoing
-                  ? "border border-rose-500/45 bg-gradient-to-br from-rose-50 via-white to-amber-50/40 shadow-[0_8px_28px_rgba(225,29,72,0.12)] backdrop-blur-md dark:border-rose-500/55 dark:from-rose-950/60 dark:via-[#1a0a12]/90 dark:to-black/80 dark:shadow-[0_0_32px_rgba(225,29,72,0.22)]"
+                  ? "border border-rose-500/45 bg-gradient-to-br from-rose-50 via-white to-amber-50/40 shadow-[0_6px_22px_rgba(225,29,72,0.1)] backdrop-blur-md dark:border-rose-500/55 dark:from-rose-950/60 dark:via-[#1a0a12]/90 dark:to-black/80 dark:shadow-[0_0_26px_rgba(225,29,72,0.2)]"
                   : isPrevious
                   ? "glass-card opacity-80"
                   : "glass-card border-amber-700/20 dark:border-amber-400/25"
-              } ${isYourAct ? "ring-2 ring-cyan-500/75 dark:ring-cyan-400/70" : ""}`}
+              }`}
             >
-              <div className="mb-2.5 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
                   {isOngoing ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-rose-800 dark:border-rose-400/50 dark:bg-rose-500/20 dark:text-rose-200">
-                      <span className="relative flex h-2 w-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/40 bg-rose-500/15 px-2 py-0.5 text-[10px] font-bold tracking-wider text-rose-800 dark:border-rose-400/50 dark:bg-rose-500/20 dark:text-rose-200">
+                      <span className="relative flex h-1.5 w-1.5">
                         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75" />
-                        <span className="relative inline-flex h-2 w-2 rounded-full bg-rose-500" />
+                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-rose-500" />
                       </span>
                       {copy.liveBadge} • {slot.label}
                     </span>
                   ) : isPrevious ? (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-stone-300 bg-stone-100 px-2.5 py-0.5 text-[11px] font-medium text-stone-600 dark:border-white/10 dark:bg-white/5 dark:text-stone-400">
-                      <History className="h-3 w-3" />
+                    <span className="inline-flex items-center gap-1 rounded-full border border-stone-300 bg-stone-100 px-2 py-0.5 text-[10px] font-medium text-stone-600 dark:border-white/10 dark:bg-white/5 dark:text-stone-400">
+                      <History className="h-2.5 w-2.5" />
                       {slot.label}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-600/30 bg-amber-100/80 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200">
-                      <Disc3 className="h-3 w-3 text-amber-700 dark:text-amber-400" />
+                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-600/30 bg-amber-100/80 px-2 py-0.5 text-[10px] font-semibold text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200">
+                      <Disc3 className="h-2.5 w-2.5 text-amber-700 dark:text-amber-400" />
                       {slot.label}
-                    </span>
-                  )}
-
-                  {isYourAct && (
-                    <span className="rounded-full border border-cyan-600/40 bg-cyan-50 px-2 py-0.5 text-[11px] font-semibold text-cyan-800 dark:border-cyan-400/50 dark:bg-cyan-400/15 dark:text-cyan-200">
-                      {copy.prepYourAct}
                     </span>
                   )}
                 </div>
               </div>
 
               {slot.item ? (
-                <div className="flex items-center gap-3">
-                  <span className="tabular-nums shrink-0 rounded-md bg-amber-900/10 px-2.5 py-1 text-xs font-bold text-amber-800 dark:bg-white/10 dark:text-amber-300">
+                <div className="flex items-center gap-2.5">
+                  <span className="tabular-nums shrink-0 rounded-md bg-amber-900/10 px-2 py-0.5 text-[11px] font-bold text-amber-800 dark:bg-white/10 dark:text-amber-300">
                     #{String(slot.item.order).padStart(2, "0")}
                   </span>
 
-                  <h3 className="text-base font-bold leading-snug text-stone-900 dark:text-stone-50 sm:text-lg">
+                  <h3 className="text-sm font-bold leading-snug text-stone-900 dark:text-stone-50 sm:text-[15px]">
                     {displayTitle}
                   </h3>
                 </div>
               ) : (
-                <div className="flex min-h-[60px] items-center justify-center rounded-xl border border-dashed border-stone-300 bg-stone-50/70 px-3 text-center text-sm text-stone-500 dark:border-white/10 dark:bg-black/25 dark:text-stone-400">
+                <div className="flex min-h-[44px] items-center justify-center rounded-lg border border-dashed border-stone-300 bg-stone-50/70 px-3 text-center text-xs text-stone-500 dark:border-white/10 dark:bg-black/25 dark:text-stone-400">
                   {slot.emptyText}
                 </div>
               )}

@@ -62,6 +62,14 @@ export function verifyAdminPinToken(token: string | undefined): boolean {
   return crypto.timingSafeEqual(providedBuf, expectedBuf);
 }
 
+export function getConfiguredBackstagePath(): string | null {
+  const configured =
+    process.env.ADMIN_ROUTE_KEY?.trim() ||
+    (process.env.NODE_ENV !== "production" ? "dev-backstage-2026" : "");
+
+  return configured ? `/backstage/${configured}` : null;
+}
+
 /**
  * Constant-time verification for the secret backstage URL path segment (`/backstage/[secret]`).
  * Fails closed in production if `ADMIN_ROUTE_KEY` is not configured.
