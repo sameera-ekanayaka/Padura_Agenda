@@ -30,6 +30,7 @@ export interface PaduraEventDoc {
   eventDateISO: string;
   rehearsalDateISO?: string;
   venue: string;
+  rehearsalVenue?: string;
   venueSi: string;
   taglineSi: string;
   mode: ScheduleMode;

@@ -28,6 +28,7 @@ function normalizeEventDoc(raw: Partial<PaduraEventDoc>): PaduraEventDoc {
     rehearsalDateISO:
       raw.rehearsalDateISO || DEFAULT_EVENT_DATA.rehearsalDateISO,
     venue: raw.venue || DEFAULT_EVENT_DATA.venue,
+    rehearsalVenue: raw.rehearsalVenue || DEFAULT_EVENT_DATA.rehearsalVenue,
     venueSi: raw.venueSi || DEFAULT_EVENT_DATA.venueSi,
     taglineSi: raw.taglineSi || DEFAULT_EVENT_DATA.taglineSi,
     mode: raw.mode === "rehearsal" ? "rehearsal" : "live",

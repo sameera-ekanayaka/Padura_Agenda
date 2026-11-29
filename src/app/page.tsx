@@ -7,6 +7,7 @@ import { StageBackground } from "@/components/StageBackground";
 import { TopNav } from "@/components/TopNav";
 import { CountdownTimer } from "@/components/CountdownTimer";
 import { usePaduraEvent } from "@/hooks/usePaduraEvent";
+import { DEFAULT_REHEARSAL_VENUE } from "@/lib/config";
 import { formatEventDateReadable } from "@/lib/time";
 import { t } from "@/lib/i18n";
 
@@ -20,7 +21,9 @@ export default function LandingPage() {
       ? event.rehearsalDateISO
       : event.eventDateISO;
 
-  const displayVenue = event.venue;
+  const displayVenue = isRehearsal
+    ? event.rehearsalVenue || DEFAULT_REHEARSAL_VENUE
+    : event.venue;
   const formattedDate = formatEventDateReadable(activeDateISO, "en");
 
   return (

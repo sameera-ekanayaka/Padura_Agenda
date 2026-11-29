@@ -14,6 +14,7 @@ service cloud.firestore {
     //   - eventDateISO: string (required, non-empty, <= 64 chars)
     //   - rehearsalDateISO: string (optional, <= 64 chars)
     //   - venue: string (required, <= 300 chars)
+    //   - rehearsalVenue: string (optional, <= 300 chars)
     //   - venueSi: string (required, <= 300 chars)
     //   - taglineSi: string (required, <= 300 chars)
     //   - mode: string (required, enum: 'live' | 'rehearsal')
@@ -123,6 +124,7 @@ service cloud.firestore {
                'eventDateISO',
                'rehearsalDateISO',
                'venue',
+               'rehearsalVenue',
                'venueSi',
                'taglineSi',
                'mode',
@@ -135,6 +137,7 @@ service cloud.firestore {
              validStringLength('eventDateISO', 1, 64) &&
              isValidOptionalString('rehearsalDateISO', 0, 64) &&
              validStringLength('venue', 0, 300) &&
+             isValidOptionalString('rehearsalVenue', 0, 300) &&
              validStringLength('venueSi', 0, 300) &&
              validStringLength('taglineSi', 0, 300) &&
              data.mode is string &&

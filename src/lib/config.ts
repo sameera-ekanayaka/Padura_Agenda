@@ -8,14 +8,16 @@ export const PREP_ACT_STORAGE_KEY = "padura2026_selected_act_id_v1";
 export const LOCALE_STORAGE_KEY = "padura2026_locale_v1";
 
 export const DEFAULT_EVENT_DATE_ISO =
-  process.env.NEXT_PUBLIC_EVENT_DATE_ISO || "2026-12-12T18:00:00+05:30";
+  process.env.NEXT_PUBLIC_EVENT_DATE_ISO || "2026-12-04T18:00:00+05:30";
 
 export const DEFAULT_REHEARSAL_DATE_ISO =
-  process.env.NEXT_PUBLIC_REHEARSAL_DATE_ISO || "2026-12-10T15:00:00+05:30";
+  process.env.NEXT_PUBLIC_REHEARSAL_DATE_ISO || "2026-12-02T15:00:00+05:30";
 
 export const DEFAULT_VENUE =
-  process.env.NEXT_PUBLIC_EVENT_VENUE ||
-  "Dharmaloka Hall, University of Kelaniya";
+  process.env.NEXT_PUBLIC_EVENT_VENUE || "Cybe Theater";
+
+export const DEFAULT_REHEARSAL_VENUE =
+  process.env.NEXT_PUBLIC_REHEARSAL_VENUE || "A7 Building";
 
 export const DEFAULT_VENUE_SI =
   "ධර්මාලෝක ශාලාව, කැලණිය විශ්වවිද්‍යාලය";
@@ -28,6 +30,7 @@ export const DEFAULT_EVENT_DATA: PaduraEventDoc = {
   eventDateISO: DEFAULT_EVENT_DATE_ISO,
   rehearsalDateISO: DEFAULT_REHEARSAL_DATE_ISO,
   venue: DEFAULT_VENUE,
+  rehearsalVenue: DEFAULT_REHEARSAL_VENUE,
   venueSi: DEFAULT_VENUE_SI,
   taglineSi: DEFAULT_TAGLINE_SI,
   mode: "live",

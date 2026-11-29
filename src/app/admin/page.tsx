@@ -32,7 +32,7 @@ import { StageBackground } from "@/components/StageBackground";
 import { TopNav } from "@/components/TopNav";
 import { VenueQRCode } from "@/components/VenueQRCode";
 import { usePaduraEvent } from "@/hooks/usePaduraEvent";
-import { DEFAULT_EVENT_DATA } from "@/lib/config";
+import { DEFAULT_EVENT_DATA, DEFAULT_REHEARSAL_VENUE } from "@/lib/config";
 import { getFirebaseServices, isFirebaseConfigured } from "@/lib/firebase";
 import {
   datetimeLocalToColomboISO,
@@ -91,6 +91,9 @@ export default function AdminBackstagePage() {
   const [rehearsalDateLocal, setRehearsalDateLocal] = useState(() =>
     isoToDatetimeLocal(event.rehearsalDateISO || event.eventDateISO)
   );
+  const [rehearsalVenue, setRehearsalVenue] = useState(
+    event.rehearsalVenue || DEFAULT_REHEARSAL_VENUE
+  );
   const [venue, setVenue] = useState(event.venue);
   const [taglineSi, setTaglineSi] = useState(event.taglineSi);
   const [bannerEnabled, setBannerEnabled] = useState(event.announcement.enabled);
@@ -109,6 +112,7 @@ export default function AdminBackstagePage() {
     setRehearsalDateLocal(
       isoToDatetimeLocal(event.rehearsalDateISO || event.eventDateISO)
     );
+    setRehearsalVenue(event.rehearsalVenue || DEFAULT_REHEARSAL_VENUE);
     setVenue(event.venue);
     setTaglineSi(event.taglineSi);
     setBannerEnabled(event.announcement.enabled);
@@ -365,8 +369,13 @@ export default function AdminBackstagePage() {
       return;
     }
     void commitChange(
-      { ...event, mode: "rehearsal", rehearsalDateISO: nextISO },
-      "Rehearsal date & time updated on landing page."
+      {
+        ...event,
+        mode: "rehearsal",
+        rehearsalDateISO: nextISO,
+        rehearsalVenue: rehearsalVenue.trim() || DEFAULT_REHEARSAL_VENUE,
+      },
+      "Rehearsal date & location updated on landing page."
     );
   };
 
@@ -855,25 +864,34 @@ export default function AdminBackstagePage() {
             >
               <div className="flex items-center gap-2 text-xs font-semibold text-amber-200">
                 <Calendar className="h-4 w-4 text-amber-400" />
-                <span>Rehearsal Date &amp; Time (Shown on Landing Page)</span>
+                <span>Rehearsal Date, Time &amp; Location (Shown on Landing Page)</span>
               </div>
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <div className="grid gap-2 sm:grid-cols-2">
                 <input
                   id="rehearsal-datetime"
                   type="datetime-local"
                   required
                   value={rehearsalDateLocal}
                   onChange={(e) => setRehearsalDateLocal(e.target.value)}
-                  className="tabular-nums min-h-[44px] flex-1 rounded-xl border border-white/15 bg-black/50 px-3 text-sm text-stone-100 outline-none focus:border-amber-400 [color-scheme:dark]"
+                  className="tabular-nums min-h-[44px] w-full rounded-xl border border-white/15 bg-black/50 px-3 text-sm text-stone-100 outline-none focus:border-amber-400 [color-scheme:dark]"
                 />
-                <button
-                  type="submit"
-                  className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-amber-400 px-4 text-xs font-bold text-stone-950 transition hover:bg-amber-300 active:scale-[0.98]"
-                >
-                  <Check className="h-4 w-4" />
-                  <span>Set Rehearsal Date</span>
-                </button>
+                <input
+                  id="rehearsal-venue"
+                  type="text"
+                  required
+                  value={rehearsalVenue}
+                  onChange={(e) => setRehearsalVenue(e.target.value)}
+                  placeholder="A7 Building"
+                  className="min-h-[44px] w-full rounded-xl border border-white/15 bg-black/50 px-3 text-sm text-stone-100 outline-none focus:border-amber-400"
+                />
               </div>
+              <button
+                type="submit"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-amber-400 px-4 text-xs font-bold text-stone-950 transition hover:bg-amber-300 active:scale-[0.98]"
+              >
+                <Check className="h-4 w-4" />
+                <span>Save Rehearsal Details</span>
+              </button>
             </form>
           )}
         </section>
