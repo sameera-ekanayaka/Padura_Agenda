@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, Calendar, MapPin, Wrench } from "lucide-react";
 import { StageBackground } from "@/components/StageBackground";
 import { TopNav } from "@/components/TopNav";
 import { CountdownTimer } from "@/components/CountdownTimer";
 import { IntroLoader } from "@/components/IntroLoader";
+import { ShinyButton } from "@/components/ui/shiny-button";
 import { usePaduraEvent } from "@/hooks/usePaduraEvent";
 import { DEFAULT_REHEARSAL_VENUE } from "@/lib/config";
 import { formatEventDateReadable } from "@/lib/time";
@@ -130,13 +130,10 @@ export default function LandingPage() {
           transition={{ duration: 0.5, delay: 0.2 }}
           className="w-full max-w-md"
         >
-          <Link
-            href="/agenda"
-            className="flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-400 px-6 text-sm font-bold text-stone-950 shadow-[0_10px_30px_rgba(245,158,11,0.36)] transition hover:brightness-105 active:scale-[0.98] sm:min-h-[54px] sm:text-base"
-          >
+          <ShinyButton href="/agenda" className="w-full sm:min-h-[54px] sm:text-base">
             <span>{copy.viewAgendaCta}</span>
-            <ArrowRight className="h-5 w-5" />
-          </Link>
+            <ArrowRight className="h-5 w-5 text-amber-400" />
+          </ShinyButton>
         </motion.div>
       </main>
     </div>
