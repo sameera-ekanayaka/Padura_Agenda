@@ -6,6 +6,7 @@ import { ArrowRight, Calendar, MapPin, Sparkles, Wrench } from "lucide-react";
 import { StageBackground } from "@/components/StageBackground";
 import { TopNav } from "@/components/TopNav";
 import { CountdownTimer } from "@/components/CountdownTimer";
+import { IntroLoader } from "@/components/IntroLoader";
 import { usePaduraEvent } from "@/hooks/usePaduraEvent";
 import { DEFAULT_REHEARSAL_VENUE } from "@/lib/config";
 import { formatEventDateReadable } from "@/lib/time";
@@ -28,6 +29,8 @@ export default function LandingPage() {
 
   return (
     <div className="relative flex min-h-dvh flex-col">
+      <IntroLoader tagline={event.taglineSi} />
+
       <StageBackground intense />
 
       <TopNav />
@@ -46,16 +49,23 @@ export default function LandingPage() {
             <span>{copy.organizer}</span>
           </div>
 
-          {/* Glowing Marquee Title */}
+          {/* Glowing Marquee Logo */}
           <div className="relative mb-3 px-2">
             <div
               aria-hidden="true"
-              className="absolute -inset-x-6 -inset-y-3 rounded-full bg-amber-500/15 blur-2xl"
+              className="absolute -inset-x-6 -inset-y-2 rounded-full bg-amber-500/18 blur-2xl"
             />
-            <h1 className="marquee-glow relative font-sinhala text-4xl font-extrabold tracking-tight text-amber-300 sm:text-6xl">
-              පැදුර
+            <h1 className="relative flex justify-center">
+              <span className="sr-only">පැදුර</span>
+              <img
+                src="/padura-logo.webp"
+                alt="පැදුර — Padura 2026"
+                width={925}
+                height={457}
+                className="h-auto w-[240px] drop-shadow-[0_0_26px_rgba(245,158,11,0.4)] sm:w-[320px]"
+              />
             </h1>
-            <p className="relative mt-1 text-lg font-bold tracking-[0.28em] text-stone-100 sm:text-2xl">
+            <p className="relative mt-2 text-lg font-bold tracking-[0.28em] text-stone-100 sm:text-2xl">
               PADURA <span className="text-amber-400">2026</span>
             </p>
           </div>
