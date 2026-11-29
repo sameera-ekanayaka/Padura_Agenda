@@ -2,14 +2,12 @@
 
 import { useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Clock, Disc3, History, Users } from "lucide-react";
-import { formatAdjustedTime } from "@/lib/time";
+import { Disc3, History } from "lucide-react";
 import { t } from "@/lib/i18n";
 import type { AgendaItem } from "@/types/event";
 
 interface SpotlightCarouselProps {
   items: AgendaItem[];
-  delayMinutes: number;
   selectedActId: string;
 }
 
@@ -17,7 +15,6 @@ type SlotKey = "previous" | "ongoing" | "upcoming";
 
 export function SpotlightCarousel({
   items,
-  delayMinutes,
   selectedActId,
 }: SpotlightCarouselProps) {
   const copy = t("en");
@@ -178,33 +175,17 @@ export function SpotlightCarousel({
                     </span>
                   )}
                 </div>
-
-                {slot.item && (
-                  <span className="tabular-nums inline-flex items-center gap-1 text-xs font-semibold text-amber-800 dark:text-amber-300">
-                    <Clock className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400/80" />
-                    {formatAdjustedTime(slot.item.plannedTime, delayMinutes)}
-                  </span>
-                )}
               </div>
 
               {slot.item ? (
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2 text-xs text-stone-600 dark:text-stone-400">
-                    <span className="tabular-nums font-semibold text-amber-700 dark:text-amber-400/90">
-                      #{String(slot.item.order).padStart(2, "0")}
-                    </span>
-                    <span>•</span>
-                    <span>{copy.categories[slot.item.category]}</span>
-                  </div>
+                <div className="flex items-center gap-3">
+                  <span className="tabular-nums shrink-0 rounded-md bg-amber-900/10 px-2.5 py-1 text-xs font-bold text-amber-800 dark:bg-white/10 dark:text-amber-300">
+                    #{String(slot.item.order).padStart(2, "0")}
+                  </span>
 
                   <h3 className="text-base font-bold leading-snug text-stone-900 dark:text-stone-50 sm:text-lg">
                     {displayTitle}
                   </h3>
-
-                  <p className="flex items-center gap-1.5 text-sm text-stone-600 dark:text-stone-300">
-                    <Users className="h-3.5 w-3.5 shrink-0 text-stone-500 dark:text-stone-400" />
-                    <span className="truncate">{slot.item.performers}</span>
-                  </p>
                 </div>
               ) : (
                 <div className="flex min-h-[60px] items-center justify-center rounded-xl border border-dashed border-stone-300 bg-stone-50/70 px-3 text-center text-sm text-stone-500 dark:border-white/10 dark:bg-black/25 dark:text-stone-400">

@@ -72,7 +72,6 @@ export default function LiveAgendaPage() {
             {/* Spotlight Carousel */}
             <SpotlightCarousel
               items={event.items}
-              delayMinutes={event.delayMinutes}
               selectedActId={selectedActId}
             />
 
@@ -86,7 +85,6 @@ export default function LiveAgendaPage() {
             {/* Full Lineup List */}
             <LineupList
               items={event.items}
-              delayMinutes={event.delayMinutes}
               selectedActId={selectedActId}
             />
           </>

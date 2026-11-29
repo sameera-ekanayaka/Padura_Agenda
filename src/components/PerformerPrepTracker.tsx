@@ -104,8 +104,7 @@ export function PerformerPrepTracker({
           <option value="">{copy.prepPlaceholder}</option>
           {sorted.map((item) => (
             <option key={item.id} value={item.id}>
-              #{String(item.order).padStart(2, "0")} — {item.title} (
-              {item.performers})
+              #{String(item.order).padStart(2, "0")} — {item.title}
             </option>
           ))}
         </select>
