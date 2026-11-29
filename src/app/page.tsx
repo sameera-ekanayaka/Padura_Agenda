@@ -62,8 +62,8 @@ export default function LandingPage() {
               <img
                 src="/padura-logo.webp"
                 alt="පැදුර — Padura 2026"
-                width={925}
-                height={457}
+                width={926}
+                height={455}
                 className="h-auto w-[240px] drop-shadow-[0_10px_24px_rgba(180,83,9,0.28)] dark:drop-shadow-[0_0_26px_rgba(245,158,11,0.4)] sm:w-[320px]"
               />
             </h1>
