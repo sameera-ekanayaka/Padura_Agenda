@@ -49,13 +49,19 @@ service cloud.firestore {
       ];
     }
 
+    // Grants write access to either:
+    // 1) The dedicated server-side PIN-gated backstage writer Firebase Auth UID
+    //    (used exclusively by the server-side backstage API after PIN verification), OR
+    // 2) Verified committee admin emails in allowedAdminEmails().
     function isAuthorizedAdmin() {
-      return isAuthenticated() &&
-             'email' in request.auth.token &&
-             request.auth.token.email is string &&
-             'email_verified' in request.auth.token &&
-             request.auth.token.email_verified == true &&
-             request.auth.token.email.lower() in allowedAdminEmails();
+      return (isAuthenticated() &&
+              request.auth.uid == 'JWs0Nm2Iw7PRMw8wFim8gT6F97P2') ||
+             (isAuthenticated() &&
+              'email' in request.auth.token &&
+              request.auth.token.email is string &&
+              'email_verified' in request.auth.token &&
+              request.auth.token.email_verified == true &&
+              request.auth.token.email.lower() in allowedAdminEmails());
     }
 
     function hasRequiredFields(fields) {

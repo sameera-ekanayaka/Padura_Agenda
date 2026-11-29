@@ -219,14 +219,21 @@ export function usePaduraEvent(): UsePaduraEventResult {
         return;
       }
 
-      const { db } = await getFirebaseServices();
-      if (!db) {
-        throw new Error("Firestore is not initialized.");
-      }
+      const res = await fetch("/api/event", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify(payload),
+      });
 
-      const { doc, setDoc } = await import("firebase/firestore");
-      const docRef = doc(db, EVENT_DOC_COLLECTION, EVENT_DOC_ID);
-      await setDoc(docRef, payload);
+      if (!res.ok) {
+        const errData = (await res.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        throw new Error(
+          errData.error || `Unable to save schedule (${res.status}).`
+        );
+      }
       setDocExistsInFirestore(true);
     },
     [configured]
