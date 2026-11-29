@@ -11,10 +11,12 @@ import { usePaduraEvent } from "@/hooks/usePaduraEvent";
 import { DEFAULT_REHEARSAL_VENUE } from "@/lib/config";
 import { formatEventDateReadable } from "@/lib/time";
 import { t } from "@/lib/i18n";
+import { getTaglineRenderConfig } from "@/lib/taglineFont";
 
 export default function LandingPage() {
   const { event } = usePaduraEvent();
   const copy = t("en");
+  const taglineConfig = getTaglineRenderConfig(event.taglineSi);
 
   const isRehearsal = event.mode === "rehearsal";
   const activeDateISO =
@@ -75,8 +77,22 @@ export default function LandingPage() {
           </p>
 
           {/* Sinhala Tagline */}
-          <blockquote className="mt-4 max-w-md rounded-2xl border border-amber-400/20 bg-black/35 px-4 py-2.5 font-sinhala text-sm italic text-amber-200/95 backdrop-blur-sm sm:text-base">
-            “{event.taglineSi}”
+          <blockquote
+            aria-label={taglineConfig.ariaLabel}
+            className="mt-4 max-w-md rounded-2xl border border-amber-400/20 bg-black/35 px-4 py-2.5 text-base text-amber-200/95 backdrop-blur-sm sm:text-lg"
+          >
+            <span aria-hidden="true" className="font-sans text-amber-300/80">
+              “
+            </span>
+            <span
+              aria-hidden="true"
+              className={taglineConfig.isNikini ? "font-nikini text-[1.18em] tracking-wide" : "font-sinhala italic"}
+            >
+              {taglineConfig.displayText}
+            </span>
+            <span aria-hidden="true" className="font-sans text-amber-300/80">
+              ”
+            </span>
           </blockquote>
 
           {/* Date, Rehearsal Tag & Venue Pills */}

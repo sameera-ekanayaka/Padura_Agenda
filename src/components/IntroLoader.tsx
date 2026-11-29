@@ -2,25 +2,16 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { DEFAULT_TAGLINE_SI } from "@/lib/config";
+import { getTaglineRenderConfig } from "@/lib/taglineFont";
 
 let hasPlayedIntroInMemory = false;
-
-function splitSinhalaGraphemes(text: string): string[] {
-  if (typeof Intl !== "undefined" && "Segmenter" in Intl) {
-    const segmenter = new Intl.Segmenter("si", { granularity: "grapheme" });
-    return Array.from(segmenter.segment(text), (s) => s.segment);
-  }
-  return Array.from(text);
-}
 
 interface IntroLoaderProps {
   tagline?: string;
 }
 
 export function IntroLoader({ tagline }: IntroLoaderProps) {
-  const fullText = (tagline || DEFAULT_TAGLINE_SI).trim();
-  const graphemes = useMemo(() => splitSinhalaGraphemes(fullText), [fullText]);
+  const config = useMemo(() => getTaglineRenderConfig(tagline), [tagline]);
 
   const [visible, setVisible] = useState<boolean>(() => !hasPlayedIntroInMemory);
   const [count, setCount] = useState<number>(0);
@@ -35,14 +26,14 @@ export function IntroLoader({ tagline }: IntroLoaderProps) {
     hasPlayedIntroInMemory = true;
     setCount(0);
 
-    const stepMs = 42;
+    const stepMs = 52;
     let current = 0;
     let closeTimer: number | undefined;
 
     const interval = window.setInterval(() => {
       current += 1;
       setCount(current);
-      if (current >= graphemes.length) {
+      if (current >= config.tokens.length) {
         window.clearInterval(interval);
         closeTimer = window.setTimeout(() => {
           setVisible(false);
@@ -54,7 +45,7 @@ export function IntroLoader({ tagline }: IntroLoaderProps) {
       window.clearInterval(interval);
       if (closeTimer) window.clearTimeout(closeTimer);
     };
-  }, [visible, graphemes]);
+  }, [visible, config.tokens.length]);
 
   useEffect(() => {
     if (!visible) return;
@@ -65,7 +56,7 @@ export function IntroLoader({ tagline }: IntroLoaderProps) {
     };
   }, [visible]);
 
-  const typedText = graphemes.slice(0, count).join("");
+  const typedText = config.tokens.slice(0, count).join("");
 
   return (
     <AnimatePresence>
@@ -103,13 +94,28 @@ export function IntroLoader({ tagline }: IntroLoaderProps) {
             />
 
             {/* Typewriter Sinhala tagline */}
-            <p className="min-h-[3.5rem] font-sinhala text-base font-medium leading-relaxed text-amber-200 sm:text-xl">
-              <span>“{typedText}</span>
+            <p
+              aria-label={config.ariaLabel}
+              className="min-h-[3.75rem] text-lg font-medium leading-relaxed text-amber-200 sm:text-2xl"
+            >
+              <span aria-hidden="true" className="font-sans text-amber-300/80">
+                “
+              </span>
               <span
                 aria-hidden="true"
-                className="ml-0.5 inline-block h-[1.15em] w-[2px] translate-y-[2px] animate-pulse bg-amber-400 shadow-[0_0_8px_#fbbf24]"
+                className={config.isNikini ? "font-nikini text-[1.2em] tracking-wide" : "font-sinhala"}
+              >
+                {typedText}
+              </span>
+              <span
+                aria-hidden="true"
+                className="ml-0.5 inline-block h-[1.1em] w-[2px] translate-y-[2px] animate-pulse bg-amber-400 shadow-[0_0_8px_#fbbf24]"
               />
-              {count >= graphemes.length && <span>”</span>}
+              {count >= config.tokens.length && (
+                <span aria-hidden="true" className="font-sans text-amber-300/80">
+                  ”
+                </span>
+              )}
             </p>
           </motion.div>
 

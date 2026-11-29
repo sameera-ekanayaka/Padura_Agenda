@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Noto_Sans_Sinhala } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
 const inter = Inter({
@@ -12,6 +13,12 @@ const notoSansSinhala = Noto_Sans_Sinhala({
   subsets: ["sinhala"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-sinhala",
+  display: "swap",
+});
+
+const tharuNikini = localFont({
+  src: "../fonts/TharuDigitalNikini.ttf",
+  variable: "--font-nikini",
   display: "swap",
 });
 
@@ -40,7 +47,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${notoSansSinhala.variable} dark`}
+      className={`${inter.variable} ${notoSansSinhala.variable} ${tharuNikini.variable} dark`}
     >
       <body className="min-h-dvh bg-[#0b0408] text-stone-100 antialiased selection:bg-amber-400/30 selection:text-amber-100">
         {children}
