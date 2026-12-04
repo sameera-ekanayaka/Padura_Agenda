@@ -1,5 +1,8 @@
+import { normalizeAgendaNumber } from "@/lib/agendaNumber";
+
 export interface ImportedActDraft {
   id: string;
+  agendaNumber: string;
   title: string;
   plannedTime: string;
 }
@@ -85,13 +88,22 @@ function isLikelyHeaderOrNoise(text: string): boolean {
   return false;
 }
 
-function stripLeadingOrder(text: string): string {
-  return text
-    .replace(
-      /^\s*(?:#\s*\d{1,3}[\s.)\-–—:|]*|\d{1,3}\s*[.)\-–—:|]+\s*|0\d{1,2}\s+|\d{1,3}\s{2,})/,
-      ""
-    )
-    .trim();
+function extractLeadingOrderAndTitle(text: string): {
+  extractedNumber: string | null;
+  title: string;
+} {
+  const match = text.match(
+    /^\s*(?:#\s*(\d{1,3}[A-Za-z]?)[\s.)\-–—:|]*|(\d{1,3}[A-Za-z]?)\s*[.)\-–—:|]+\s*|(0\d{1,2})\s+|(\d{1,3})\s{2,})(.*)$/
+  );
+  if (!match) {
+    return { extractedNumber: null, title: text.trim() };
+  }
+  const numToken = match[1] || match[2] || match[3] || match[4] || "";
+  const rest = (match[5] || "").trim();
+  return {
+    extractedNumber: numToken || null,
+    title: rest,
+  };
 }
 
 function extractTimeAndCleanTitle(raw: string, fallbackTime: string): {
@@ -167,6 +179,7 @@ export function parseLineupLines(
     }
 
     let chosenTime: string | null = null;
+    let columnNumber: string | null = null;
     const textCells: string[] = [];
 
     for (const cell of cells) {
@@ -175,8 +188,10 @@ export function parseLineupLines(
         chosenTime = maybeTime;
         continue;
       }
-      if (/^#?\d{1,3}[.)]?$/.test(cell)) {
+      const indexMatch = cell.match(/^#?(\d{1,3}[A-Za-z]?)[.)]?$/);
+      if (indexMatch && !columnNumber && textCells.length === 0) {
         // Leading index column in table row
+        columnNumber = indexMatch[1];
         continue;
       }
       if (!HEADER_WORDS.has(cell.toLowerCase())) {
@@ -186,11 +201,9 @@ export function parseLineupLines(
 
     if (textCells.length === 0) continue;
 
-    // Pick primary title text (longest remaining cell or single cell stripped of leading order)
-    let titleCandidate =
-      textCells.length === 1
-        ? stripLeadingOrder(textCells[0])
-        : stripLeadingOrder(textCells[0]);
+    // Pick primary title text and preserve printed agenda number if present
+    const { extractedNumber, title: titleCandidate } =
+      extractLeadingOrderAndTitle(textCells[0]);
 
     const { title, plannedTime } = extractTimeAndCleanTitle(
       titleCandidate,
@@ -201,6 +214,10 @@ export function parseLineupLines(
 
     drafts.push({
       id: `draft-${i}-${Math.random().toString(36).slice(2, 7)}`,
+      agendaNumber: normalizeAgendaNumber(
+        columnNumber ?? extractedNumber,
+        drafts.length + 1
+      ),
       title,
       plannedTime,
     });

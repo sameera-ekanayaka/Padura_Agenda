@@ -2,6 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Radio, Search, X } from "lucide-react";
+import {
+  formatWebOrder,
+  getAgendaNumber,
+  matchesAgendaQuery,
+} from "@/lib/agendaNumber";
 import { t } from "@/lib/i18n";
 import type { AgendaItem, ItemStatus } from "@/types/event";
 
@@ -9,7 +14,7 @@ interface LineupListProps {
   items: AgendaItem[];
 }
 
-type LineupTab = "upcoming" | "all" | "done";
+type LineupTab = "upcoming" | "all" | "ended";
 
 function getStatusBadgeStyle(status: ItemStatus): string {
   switch (status) {
@@ -23,19 +28,6 @@ function getStatusBadgeStyle(status: ItemStatus): string {
     default:
       return "border-stone-300 bg-stone-100 text-stone-600 dark:border-white/10 dark:bg-white/5 dark:text-stone-400";
   }
-}
-
-function matchesQuery(item: AgendaItem, rawQuery: string): boolean {
-  const q = rawQuery.trim().toLowerCase();
-  if (!q) return true;
-  const numStr = String(item.order);
-  const padded = numStr.padStart(2, "0");
-  return (
-    item.title.toLowerCase().includes(q) ||
-    numStr.includes(q) ||
-    `#${padded}`.includes(q) ||
-    padded.includes(q)
-  );
 }
 
 export function LineupList({
@@ -54,26 +46,29 @@ export function LineupList({
 
   const ongoingItem = sorted.find((item) => item.status === "ongoing") ?? null;
   const upcomingCount = sorted.filter((item) => item.status !== "previous").length;
-  const doneCount = sorted.length - upcomingCount;
+  const endedCount = sorted.length - upcomingCount;
 
   const tabFiltered = useMemo(() => {
     if (activeTab === "upcoming") {
       return sorted.filter((item) => item.status !== "previous");
     }
-    if (activeTab === "done") {
+    if (activeTab === "ended") {
       return sorted.filter((item) => item.status === "previous");
     }
-    return sorted;
+    // In "All", show Live & Upcoming first, with Ended acts grouped cleanly at the bottom
+    const active = sorted.filter((item) => item.status !== "previous");
+    const ended = sorted.filter((item) => item.status === "previous");
+    return [...active, ...ended];
   }, [sorted, activeTab]);
 
   const filtered = useMemo(
-    () => tabFiltered.filter((item) => matchesQuery(item, searchQuery)),
+    () => tabFiltered.filter((item) => matchesAgendaQuery(item, searchQuery)),
     [tabFiltered, searchQuery]
   );
 
   const allSearchMatchesCount = useMemo(() => {
     if (!searchQuery.trim()) return 0;
-    return sorted.filter((item) => matchesQuery(item, searchQuery)).length;
+    return sorted.filter((item) => matchesAgendaQuery(item, searchQuery)).length;
   }, [sorted, searchQuery]);
 
   useEffect(() => {
@@ -90,7 +85,7 @@ export function LineupList({
 
   const handleJumpToLive = () => {
     if (!ongoingItem) return;
-    if (activeTab === "done") setActiveTab("upcoming");
+    if (activeTab === "ended") setActiveTab("upcoming");
     if (searchQuery) setSearchQuery("");
     setPendingScrollLive(true);
   };
@@ -98,7 +93,7 @@ export function LineupList({
   const tabs: Array<{ key: LineupTab; label: string; count: number }> = [
     { key: "upcoming", label: "Upcoming", count: upcomingCount },
     { key: "all", label: "All", count: sorted.length },
-    { key: "done", label: "Done", count: doneCount },
+    { key: "ended", label: "Ended", count: endedCount },
   ];
 
   return (
@@ -201,7 +196,7 @@ export function LineupList({
               {allSearchMatchesCount === 1 ? "" : "es"} in All
             </button>
           )}
-          {!searchQuery.trim() && activeTab === "upcoming" && doneCount > 0 && (
+          {!searchQuery.trim() && activeTab === "upcoming" && endedCount > 0 && (
             <button
               type="button"
               onClick={() => setActiveTab("all")}
@@ -213,43 +208,58 @@ export function LineupList({
         </div>
       ) : (
         <div className="glass-card divide-y divide-amber-900/10 overflow-hidden rounded-xl dark:divide-white/10">
-          {filtered.map((item) => {
+          {filtered.map((item, idx) => {
             const isOngoing = item.status === "ongoing";
             const isPrevious = item.status === "previous";
+            const showEndedDivider =
+              activeTab === "all" &&
+              isPrevious &&
+              (idx === 0 || filtered[idx - 1].status !== "previous");
 
             return (
-              <div
-                key={item.id}
-                ref={isOngoing ? ongoingRowRef : undefined}
-                className={`flex min-h-[42px] items-center justify-between gap-2 px-3 py-2 transition sm:px-3.5 ${
-                  isOngoing
-                    ? "border-l-[3px] border-l-rose-500 bg-rose-500/[0.08] dark:bg-rose-500/15"
-                    : ""
-                } ${isPrevious ? "opacity-70" : ""}`}
-              >
-                <div className="flex min-w-0 flex-1 items-center gap-2">
-                  <span className="tabular-nums shrink-0 rounded-md bg-amber-900/10 px-1.5 py-0.5 text-[11px] font-bold text-amber-800 dark:bg-white/10 dark:text-amber-300">
-                    #{String(item.order).padStart(2, "0")}
-                  </span>
-
-                  <h3 className="min-w-0 flex-1 truncate text-[13px] font-semibold text-stone-900 dark:text-stone-50 sm:text-sm">
-                    {item.title}
-                  </h3>
-                </div>
-
-                <span
-                  className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${getStatusBadgeStyle(
-                    item.status
-                  )}`}
+              <div key={item.id}>
+                {showEndedDivider && (
+                  <div className="bg-stone-100/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-stone-500 dark:bg-white/[0.04] dark:text-stone-400 sm:px-3.5">
+                    Ended Acts
+                  </div>
+                )}
+                <div
+                  ref={isOngoing ? ongoingRowRef : undefined}
+                  className={`flex min-h-[42px] items-start justify-between gap-2 px-3 py-2 transition sm:items-center sm:px-3.5 ${
+                    isOngoing
+                      ? "border-l-[3px] border-l-rose-500 bg-rose-500/[0.08] dark:bg-rose-500/15"
+                      : ""
+                  } ${isPrevious ? "opacity-65" : ""}`}
                 >
-                  {isOngoing && (
-                    <span className="relative flex h-1.5 w-1.5">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75" />
-                      <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-rose-500" />
-                    </span>
-                  )}
-                  {copy.statuses[item.status]}
-                </span>
+                  <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 sm:flex-nowrap sm:gap-2">
+                    <div className="flex shrink-0 items-center gap-1">
+                      <span className="tabular-nums rounded-md bg-amber-900/10 px-1.5 py-0.5 text-[11px] font-bold text-amber-800 dark:bg-white/10 dark:text-amber-300">
+                        {formatWebOrder(item.order)}
+                      </span>
+                      <span className="tabular-nums rounded-md border border-stone-300/70 bg-stone-100/80 px-1.5 py-0.5 text-[10px] font-medium text-stone-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-400">
+                        Agenda {getAgendaNumber(item)}
+                      </span>
+                    </div>
+
+                    <h3 className="min-w-0 flex-1 break-words text-[13px] font-semibold leading-snug text-stone-900 dark:text-stone-50 sm:text-sm">
+                      {item.title}
+                    </h3>
+                  </div>
+
+                  <span
+                    className={`mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold sm:mt-0 ${getStatusBadgeStyle(
+                      item.status
+                    )}`}
+                  >
+                    {isOngoing && (
+                      <span className="relative flex h-1.5 w-1.5">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75" />
+                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-rose-500" />
+                      </span>
+                    )}
+                    {copy.statuses[item.status]}
+                  </span>
+                </div>
               </div>
             );
           })}

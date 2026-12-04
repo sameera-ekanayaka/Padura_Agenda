@@ -9,6 +9,7 @@ export type ScheduleMode = "live" | "rehearsal";
 export interface AgendaItem {
   id: string;
   order: number;
+  agendaNumber?: string;
   title: string;
   titleSi?: string;
   category: ItemCategory;
@@ -37,5 +38,6 @@ export interface PaduraEventDoc {
   delayMinutes: number;
   announcement: EventAnnouncement;
   items: AgendaItem[];
+  removedItems?: AgendaItem[];
   updatedAt?: string;
 }

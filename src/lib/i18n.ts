@@ -60,7 +60,7 @@ export const TRANSLATIONS = {
       Ceremony: "Ceremony",
     } as Record<ItemCategory, string>,
     statuses: {
-      previous: "Previous",
+      previous: "Ended",
       ongoing: "Live Now",
       upcoming: "Upcoming",
       delayed: "Delayed",

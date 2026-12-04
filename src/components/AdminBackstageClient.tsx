@@ -1,40 +1,34 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Reorder, useDragControls } from "framer-motion";
 import {
   AlertTriangle,
-  ArrowDown,
   ArrowRight,
-  ArrowUp,
   Calendar,
   Check,
   Database,
   Eye,
   EyeOff,
-  FileUp,
-  GripVertical,
   KeyRound,
   Lock,
   Play,
-  Plus,
   Radio,
   RotateCcw,
-  Search,
   ShieldAlert,
-  Trash2,
   Undo2,
   Wrench,
-  X,
 } from "lucide-react";
-import { BulkLineupImporter } from "@/components/BulkLineupImporter";
+import {
+  BackstageLineupManager,
+  type CommitLineupOptions,
+} from "@/components/BackstageLineupManager";
 import { StageBackground } from "@/components/StageBackground";
 import { TopNav } from "@/components/TopNav";
 import { VenueQRCode } from "@/components/VenueQRCode";
 import { usePaduraEvent } from "@/hooks/usePaduraEvent";
+import { formatWebOrder, getAgendaNumber } from "@/lib/agendaNumber";
 import { DEFAULT_EVENT_DATA, DEFAULT_REHEARSAL_VENUE } from "@/lib/config";
 import { isFirebaseConfigured } from "@/lib/firebase";
-import type { ImportedActDraft } from "@/lib/lineupImport";
 import {
   datetimeLocalToColomboISO,
   isoToDatetimeLocal,
@@ -44,106 +38,6 @@ import type {
   ItemStatus,
   PaduraEventDoc,
 } from "@/types/event";
-
-function reindexItems(items: AgendaItem[]): AgendaItem[] {
-  return items.map((item, idx) => ({ ...item, order: idx + 1 }));
-}
-
-interface SortableLineupRowProps {
-  item: AgendaItem;
-  displayOrder: number;
-  isFirst: boolean;
-  isLast: boolean;
-  onMoveUp: () => void;
-  onMoveDown: () => void;
-  onDelete: () => void;
-  onDragEndSave: () => void;
-}
-
-function SortableLineupRow({
-  item,
-  displayOrder,
-  isFirst,
-  isLast,
-  onMoveUp,
-  onMoveDown,
-  onDelete,
-  onDragEndSave,
-}: SortableLineupRowProps) {
-  const dragControls = useDragControls();
-
-  return (
-    <Reorder.Item
-      value={item}
-      dragListener={false}
-      dragControls={dragControls}
-      onDragEnd={onDragEndSave}
-      className={`flex items-center justify-between gap-2 px-3 py-2.5 transition-colors ${
-        item.status === "ongoing"
-          ? "border-l-[3px] border-l-rose-500 bg-rose-50/95 dark:bg-rose-950/45"
-          : "bg-white/80 dark:bg-[#140a10]/85"
-      }`}
-    >
-      <div className="flex min-w-0 flex-1 items-center gap-2">
-        <button
-          type="button"
-          aria-label={`Drag to reorder ${item.title}`}
-          title="Drag to reorder"
-          onPointerDown={(e) => dragControls.start(e)}
-          className="flex h-9 w-7 shrink-0 touch-none cursor-grab items-center justify-center rounded-lg text-stone-400 hover:bg-amber-900/10 hover:text-amber-800 active:cursor-grabbing dark:text-stone-500 dark:hover:bg-white/10 dark:hover:text-amber-300"
-        >
-          <GripVertical className="h-4 w-4" />
-        </button>
-
-        <span className="tabular-nums shrink-0 rounded-md bg-amber-900/10 px-2 py-0.5 text-xs font-bold text-amber-800 dark:bg-white/10 dark:text-amber-300">
-          #{String(displayOrder).padStart(2, "0")}
-        </span>
-
-        <p className="min-w-0 flex-1 truncate text-sm font-semibold text-stone-900 dark:text-stone-100">
-          {item.title}
-        </p>
-
-        {item.status === "ongoing" && (
-          <span className="shrink-0 rounded-full border border-rose-500/40 bg-rose-500/15 px-2 py-0.5 text-[10px] font-bold uppercase text-rose-800 dark:border-rose-400/50 dark:text-rose-200">
-            Live
-          </span>
-        )}
-      </div>
-
-      {/* Reorder & Delete Controls */}
-      <div className="flex shrink-0 items-center gap-1">
-        <button
-          type="button"
-          title="Move Up"
-          disabled={isFirst}
-          onClick={onMoveUp}
-          className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-600 hover:border-amber-500/50 disabled:opacity-30 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-300 dark:hover:border-amber-400/40"
-        >
-          <ArrowUp className="h-4 w-4" />
-        </button>
-
-        <button
-          type="button"
-          title="Move Down"
-          disabled={isLast}
-          onClick={onMoveDown}
-          className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-600 hover:border-amber-500/50 disabled:opacity-30 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-300 dark:hover:border-amber-400/40"
-        >
-          <ArrowDown className="h-4 w-4" />
-        </button>
-
-        <button
-          type="button"
-          title="Delete Item"
-          onClick={onDelete}
-          className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-stone-300 bg-white text-rose-600 hover:border-rose-400/60 hover:bg-rose-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-rose-300 dark:hover:border-rose-400/50 dark:hover:bg-rose-500/20"
-        >
-          <Trash2 className="h-4 w-4" />
-        </button>
-      </div>
-    </Reorder.Item>
-  );
-}
 
 export default function AdminBackstagePage() {
   const configured = isFirebaseConfigured();
@@ -164,6 +58,11 @@ export default function AdminBackstagePage() {
 
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [undoSnapshot, setUndoSnapshot] = useState<{
+    items: AgendaItem[];
+    removedItems: AgendaItem[];
+  } | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
 
   // Rehearsal date/venue local state synced from live snapshot
@@ -173,15 +72,6 @@ export default function AdminBackstagePage() {
   const [rehearsalVenue, setRehearsalVenue] = useState(
     event.rehearsalVenue || DEFAULT_REHEARSAL_VENUE
   );
-
-  // Add Item Form, Bulk Importer, Search & Drag state
-  const [showAddForm, setShowAddForm] = useState(false);
-  const [showImporter, setShowImporter] = useState(false);
-  const [lineupSearch, setLineupSearch] = useState("");
-  const [newTitle, setNewTitle] = useState("");
-  const [newTime, setNewTime] = useState("19:00");
-  const [dragItems, setDragItems] = useState<AgendaItem[] | null>(null);
-  const dragOrderRef = useRef<AgendaItem[] | null>(null);
 
   useEffect(() => {
     setRehearsalDateLocal(
@@ -212,18 +102,33 @@ export default function AdminBackstagePage() {
     };
   }, []);
 
-  const showFeedback = (msg: string) => {
+  const showFeedback = (
+    msg: string,
+    undoState: { items: AgendaItem[]; removedItems: AgendaItem[] } | null = null
+  ) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToast(msg);
-    window.setTimeout(() => {
-      setToast((prev) => (prev === msg ? null : prev));
-    }, 3000);
+    setUndoSnapshot(undoState);
+    toastTimerRef.current = window.setTimeout(
+      () => {
+        setToast(null);
+        setUndoSnapshot(null);
+      },
+      undoState ? 5200 : 3500
+    );
   };
 
-  const commitChange = async (nextDoc: PaduraEventDoc, message: string) => {
+  const commitChange = async (
+    nextDoc: PaduraEventDoc,
+    message: string,
+    undoState: { items: AgendaItem[]; removedItems: AgendaItem[] } | null = null
+  ) => {
     setSaving(true);
     try {
       await saveEvent(nextDoc);
-      showFeedback(message);
+      showFeedback(message, undoState);
     } catch (err) {
       const errorMsg =
         err instanceof Error ? err.message : "Failed to save changes.";
@@ -384,96 +289,43 @@ export default function AdminBackstagePage() {
     );
   };
 
-  const handleAddItem = (e: FormEvent) => {
-    e.preventDefault();
-    if (!newTitle.trim()) return;
-
-    const newItem: AgendaItem = {
-      id: `item-${Date.now()}`,
-      order: sortedItems.length + 1,
-      title: newTitle.trim(),
-      category: "Music",
-      performers: "",
-      plannedTime: newTime || "19:00",
-      status: "upcoming",
-    };
-
-    const nextItems = reindexItems([...sortedItems, newItem]);
-    setNewTitle("");
-    setShowAddForm(false);
-
-    void commitChange({ ...event, items: nextItems }, `Added "${newItem.title}".`);
-  };
-
-  const handleBulkImport = (
-    drafts: ImportedActDraft[],
-    mode: "replace" | "append"
+  const handleCommitLineup = (
+    nextItems: AgendaItem[],
+    message: string,
+    options?: CommitLineupOptions
   ) => {
-    if (drafts.length === 0) return;
-    const baseTimestamp = Date.now();
-    const created: AgendaItem[] = drafts.map((draft, idx) => ({
-      id: `item-${baseTimestamp}-${idx}`,
-      order: idx + 1,
-      title: draft.title.trim(),
-      category: "Music",
-      performers: "",
-      plannedTime: draft.plannedTime || "19:00",
-      status: "upcoming",
-    }));
+    const undoState = options?.withUndo
+      ? {
+          items: sortedItems,
+          removedItems: event.removedItems ?? [],
+        }
+      : null;
 
-    const nextItems =
-      mode === "replace"
-        ? reindexItems(created)
-        : reindexItems([...sortedItems, ...created]);
-
-    setShowImporter(false);
     void commitChange(
-      { ...event, delayMinutes: 0, items: nextItems },
-      mode === "replace"
-        ? `Replaced lineup with ${created.length} items.`
-        : `Appended ${created.length} items to lineup.`
+      {
+        ...event,
+        items: nextItems,
+        removedItems:
+          options?.nextRemoved !== undefined
+            ? options.nextRemoved
+            : event.removedItems ?? [],
+      },
+      message,
+      undoState
     );
   };
 
-  const handleMoveItem = (index: number, direction: -1 | 1) => {
-    const targetIdx = index + direction;
-    if (targetIdx < 0 || targetIdx >= sortedItems.length) return;
-
-    const copyItems = [...sortedItems];
-    const temp = copyItems[index];
-    copyItems[index] = copyItems[targetIdx];
-    copyItems[targetIdx] = temp;
-
+  const handleUndoLastDelete = () => {
+    if (!undoSnapshot) return;
+    const snap = undoSnapshot;
+    setUndoSnapshot(null);
     void commitChange(
-      { ...event, items: reindexItems(copyItems) },
-      "Lineup order updated."
-    );
-  };
-
-  const handleDragReorder = (reordered: AgendaItem[]) => {
-    dragOrderRef.current = reordered;
-    setDragItems(reordered);
-  };
-
-  const handleDragEndSave = () => {
-    const latest = dragOrderRef.current;
-    dragOrderRef.current = null;
-    setDragItems(null);
-    if (!latest) return;
-    const changed = latest.some((it, i) => sortedItems[i]?.id !== it.id);
-    if (changed) {
-      void commitChange(
-        { ...event, items: reindexItems(latest) },
-        "Lineup order updated."
-      );
-    }
-  };
-
-  const handleDeleteItem = (id: string, title: string) => {
-    const filtered = sortedItems.filter((item) => item.id !== id);
-    void commitChange(
-      { ...event, items: reindexItems(filtered) },
-      `Deleted "${title}".`
+      {
+        ...event,
+        items: snap.items,
+        removedItems: snap.removedItems,
+      },
+      "Deletion undone — lineup restored."
     );
   };
 
@@ -616,10 +468,20 @@ export default function AdminBackstagePage() {
         }
       />
 
-      {/* Toast notification */}
+      {/* Toast notification (with optional Undo button) */}
       {toast && (
-        <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-full border border-amber-600/40 bg-white/95 px-4 py-2 text-xs font-semibold text-amber-900 shadow-xl backdrop-blur-md dark:border-amber-400/50 dark:bg-[#1a0a12]/95 dark:text-amber-200">
-          {toast}
+        <div className="fixed bottom-4 left-1/2 z-50 flex max-w-[92vw] -translate-x-1/2 items-center gap-2.5 rounded-2xl border border-amber-600/40 bg-white/95 px-4 py-2.5 text-xs font-semibold text-amber-900 shadow-xl backdrop-blur-md dark:border-amber-400/50 dark:bg-[#1a0a12]/95 dark:text-amber-200">
+          <span className="break-words">{toast}</span>
+          {undoSnapshot && (
+            <button
+              type="button"
+              onClick={handleUndoLastDelete}
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-amber-500 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-amber-600 dark:bg-amber-400 dark:text-stone-950"
+            >
+              <RotateCcw className="h-3 w-3" />
+              <span>Undo</span>
+            </button>
+          )}
         </div>
       )}
 
@@ -767,9 +629,9 @@ export default function AdminBackstagePage() {
               <div className="text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300">
                 Currently On Stage
               </div>
-              <div className="mt-1 truncate text-sm font-semibold text-stone-900 dark:text-stone-100">
+              <div className="mt-1 break-words text-sm font-semibold text-stone-900 dark:text-stone-100">
                 {currentOngoing
-                  ? `#${currentOngoing.order} ${currentOngoing.title}`
+                  ? `${formatWebOrder(currentOngoing.order)} (Agenda ${getAgendaNumber(currentOngoing)}) ${currentOngoing.title}`
                   : "None (Standby / Intermission)"}
               </div>
             </div>
@@ -778,9 +640,9 @@ export default function AdminBackstagePage() {
               <div className="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
                 Up Next
               </div>
-              <div className="mt-1 truncate text-sm font-semibold text-stone-900 dark:text-stone-100">
+              <div className="mt-1 break-words text-sm font-semibold text-stone-900 dark:text-stone-100">
                 {nextUpcoming
-                  ? `#${nextUpcoming.order} ${nextUpcoming.title}`
+                  ? `${formatWebOrder(nextUpcoming.order)} (Agenda ${getAgendaNumber(nextUpcoming)}) ${nextUpcoming.title}`
                   : "End of Lineup"}
               </div>
             </div>
@@ -811,210 +673,13 @@ export default function AdminBackstagePage() {
         </section>
 
         {/* Lineup Manager */}
-        <section className="glass-card space-y-4 rounded-2xl p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-800 dark:text-amber-300">
-              Lineup Manager ({sortedItems.length} items)
-            </h2>
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowImporter((prev) => !prev);
-                  setShowAddForm(false);
-                }}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-amber-900/20 bg-white px-3.5 text-xs font-bold text-stone-800 transition hover:border-amber-600/50 dark:border-white/15 dark:bg-white/[0.06] dark:text-stone-100 dark:hover:border-amber-400/50"
-              >
-                <FileUp className="h-4 w-4 text-amber-700 dark:text-amber-300" />
-                <span>{showImporter ? "Close Import" : "Import PDF / List"}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setShowAddForm((prev) => !prev);
-                  setShowImporter(false);
-                }}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 text-xs font-bold text-white hover:bg-amber-600 dark:bg-amber-400 dark:text-stone-950 dark:hover:bg-amber-300"
-              >
-                <Plus className="h-4 w-4" />
-                <span>{showAddForm ? "Close Form" : "Add Act"}</span>
-              </button>
-            </div>
-          </div>
-
-          {showImporter && (
-            <BulkLineupImporter
-              existingCount={sortedItems.length}
-              busy={saving}
-              onImport={handleBulkImport}
-              onClose={() => setShowImporter(false)}
-            />
-          )}
-
-          {showAddForm && (
-            <form
-              onSubmit={handleAddItem}
-              className="space-y-3 rounded-2xl border border-amber-600/25 bg-amber-50/70 p-4 dark:border-amber-400/30 dark:bg-black/40"
-            >
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs text-stone-600 dark:text-stone-400">
-                    Act Title (English or සිංහල) *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={newTitle}
-                    onChange={(e) => setNewTitle(e.target.value)}
-                    placeholder="e.g., Solo Violin Recital or ඒකල වයලීන වාදනය"
-                    className="min-h-[44px] w-full rounded-xl border border-amber-900/20 bg-white px-3 text-sm text-stone-900 outline-none focus:border-amber-600 dark:border-white/15 dark:bg-black/50 dark:text-stone-100 dark:focus:border-amber-400"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs text-stone-600 dark:text-stone-400">
-                    Planned Time (24h)
-                  </label>
-                  <input
-                    type="time"
-                    required
-                    value={newTime}
-                    onChange={(e) => setNewTime(e.target.value)}
-                    className="tabular-nums min-h-[44px] w-full rounded-xl border border-amber-900/20 bg-white px-3 text-sm text-stone-900 outline-none focus:border-amber-600 dark:border-white/15 dark:bg-black/50 dark:text-stone-100 dark:focus:border-amber-400 dark:[color-scheme:dark]"
-                  />
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-amber-500 px-5 text-xs font-bold text-white hover:bg-amber-600 dark:bg-amber-400 dark:text-stone-950 dark:hover:bg-amber-300"
-              >
-                <Check className="h-4 w-4" />
-                <span>Add to Lineup</span>
-              </button>
-            </form>
-          )}
-
-          {/* Search bar for 50+ acts */}
-          {sortedItems.length > 0 && (
-            <div className="relative">
-              <Search
-                aria-hidden="true"
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400 dark:text-stone-500"
-              />
-              <input
-                type="text"
-                value={lineupSearch}
-                onChange={(e) => setLineupSearch(e.target.value)}
-                placeholder="Search lineup by # or act title..."
-                aria-label="Search backstage lineup by number or title"
-                className="min-h-[42px] w-full rounded-xl border border-amber-900/15 bg-white/85 pl-9 pr-9 text-sm text-stone-900 placeholder:text-stone-400 outline-none focus:border-amber-600 dark:border-white/12 dark:bg-black/40 dark:text-stone-100 dark:placeholder:text-stone-500 dark:focus:border-amber-400"
-              />
-              {lineupSearch && (
-                <button
-                  type="button"
-                  onClick={() => setLineupSearch("")}
-                  aria-label="Clear lineup search"
-                  className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-200/70 hover:text-stone-800 dark:text-stone-400 dark:hover:bg-white/10 dark:hover:text-stone-200"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </div>
-          )}
-
-          {/* Drag-and-Drop / Reorder / Delete List (Number & Title only) */}
-          {lineupSearch.trim() ? (
-            <div className="divide-y divide-amber-900/10 overflow-hidden rounded-xl border border-amber-900/12 bg-white/75 dark:divide-white/10 dark:border-white/10 dark:bg-black/30">
-              {sortedItems
-                .filter((item) => {
-                  const q = lineupSearch.trim().toLowerCase();
-                  const numStr = String(item.order);
-                  const padded = numStr.padStart(2, "0");
-                  return (
-                    item.title.toLowerCase().includes(q) ||
-                    numStr.includes(q) ||
-                    `#${padded}`.includes(q) ||
-                    padded.includes(q)
-                  );
-                })
-                .map((item) => {
-                  const idx = sortedItems.findIndex((x) => x.id === item.id);
-                  return (
-                    <div
-                      key={item.id}
-                      className={`flex items-center justify-between gap-2 px-3 py-2.5 ${
-                        item.status === "ongoing"
-                          ? "border-l-[3px] border-l-rose-500 bg-rose-50/90 dark:bg-rose-950/35"
-                          : ""
-                      }`}
-                    >
-                      <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                        <span className="tabular-nums shrink-0 rounded-md bg-amber-900/10 px-2 py-0.5 text-xs font-bold text-amber-800 dark:bg-white/10 dark:text-amber-300">
-                          #{String(item.order).padStart(2, "0")}
-                        </span>
-                        <p className="min-w-0 flex-1 truncate text-sm font-semibold text-stone-900 dark:text-stone-100">
-                          {item.title}
-                        </p>
-                      </div>
-
-                      <div className="flex shrink-0 items-center gap-1">
-                        <button
-                          type="button"
-                          title="Move Up"
-                          disabled={idx === 0}
-                          onClick={() => handleMoveItem(idx, -1)}
-                          className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-600 hover:border-amber-500/50 disabled:opacity-30 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-300 dark:hover:border-amber-400/40"
-                        >
-                          <ArrowUp className="h-4 w-4" />
-                        </button>
-
-                        <button
-                          type="button"
-                          title="Move Down"
-                          disabled={idx === sortedItems.length - 1}
-                          onClick={() => handleMoveItem(idx, 1)}
-                          className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-600 hover:border-amber-500/50 disabled:opacity-30 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-300 dark:hover:border-amber-400/40"
-                        >
-                          <ArrowDown className="h-4 w-4" />
-                        </button>
-
-                        <button
-                          type="button"
-                          title="Delete Item"
-                          onClick={() => handleDeleteItem(item.id, item.title)}
-                          className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-stone-300 bg-white text-rose-600 hover:border-rose-400/60 hover:bg-rose-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-rose-300 dark:hover:border-rose-400/50 dark:hover:bg-rose-500/20"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-            </div>
-          ) : (
-            <Reorder.Group
-              axis="y"
-              values={dragItems ?? sortedItems}
-              onReorder={handleDragReorder}
-              className="divide-y divide-amber-900/10 overflow-hidden rounded-xl border border-amber-900/12 bg-white/75 dark:divide-white/10 dark:border-white/10 dark:bg-black/30"
-            >
-              {(dragItems ?? sortedItems).map((item, idx, arr) => (
-                <SortableLineupRow
-                  key={item.id}
-                  item={item}
-                  displayOrder={idx + 1}
-                  isFirst={idx === 0}
-                  isLast={idx === arr.length - 1}
-                  onMoveUp={() => handleMoveItem(idx, -1)}
-                  onMoveDown={() => handleMoveItem(idx, 1)}
-                  onDelete={() => handleDeleteItem(item.id, item.title)}
-                  onDragEndSave={handleDragEndSave}
-                />
-              ))}
-            </Reorder.Group>
-          )}
-        </section>
+        <BackstageLineupManager
+          items={sortedItems}
+          removedItems={event.removedItems ?? []}
+          saving={saving}
+          onCommitLineup={handleCommitLineup}
+          onFeedback={(msg) => showFeedback(msg)}
+        />
 
         {/* Collapsible Venue QR Code Helper */}
         <VenueQRCode />

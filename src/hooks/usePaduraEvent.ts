@@ -7,8 +7,9 @@ import {
   EVENT_DOC_COLLECTION,
   EVENT_DOC_ID,
 } from "@/lib/config";
+import { getAgendaNumber } from "@/lib/agendaNumber";
 import { getFirebaseServices, isFirebaseConfigured } from "@/lib/firebase";
-import type { PaduraEventDoc } from "@/types/event";
+import type { AgendaItem, PaduraEventDoc } from "@/types/event";
 
 const LOCAL_UPDATE_EVENT = "padura2026:local-update";
 
@@ -17,10 +18,27 @@ interface CachedPayload {
   cachedAt: string;
 }
 
+function normalizeItemsWithAgendaNumber(rawItems: unknown): AgendaItem[] {
+  if (!Array.isArray(rawItems)) return [];
+  return [...(rawItems as AgendaItem[])]
+    .sort((a, b) => a.order - b.order)
+    .map((item) => ({
+      ...item,
+      agendaNumber: getAgendaNumber(item),
+    }));
+}
+
 function normalizeEventDoc(raw: Partial<PaduraEventDoc>): PaduraEventDoc {
   const items = Array.isArray(raw.items)
-    ? [...raw.items].sort((a, b) => a.order - b.order)
-    : DEFAULT_EVENT_DATA.items;
+    ? normalizeItemsWithAgendaNumber(raw.items)
+    : DEFAULT_EVENT_DATA.items.map((item) => ({
+        ...item,
+        agendaNumber: getAgendaNumber(item),
+      }));
+
+  const removedItems = Array.isArray(raw.removedItems)
+    ? normalizeItemsWithAgendaNumber(raw.removedItems)
+    : [];
 
   return {
     eventTitle: raw.eventTitle || DEFAULT_EVENT_DATA.eventTitle,
@@ -42,6 +60,7 @@ function normalizeEventDoc(raw: Partial<PaduraEventDoc>): PaduraEventDoc {
       messageSi: raw.announcement?.messageSi ?? "",
     },
     items,
+    removedItems,
     updatedAt: raw.updatedAt,
   };
 }

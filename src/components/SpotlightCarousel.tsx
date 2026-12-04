@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Disc3, History } from "lucide-react";
+import { formatWebOrder, getAgendaNumber } from "@/lib/agendaNumber";
 import { t } from "@/lib/i18n";
 import type { AgendaItem } from "@/types/event";
 
@@ -169,12 +170,17 @@ export function SpotlightCarousel({
               </div>
 
               {slot.item ? (
-                <div className="flex items-center gap-2.5">
-                  <span className="tabular-nums shrink-0 rounded-md bg-amber-900/10 px-2 py-0.5 text-[11px] font-bold text-amber-800 dark:bg-white/10 dark:text-amber-300">
-                    #{String(slot.item.order).padStart(2, "0")}
-                  </span>
+                <div className="flex items-start gap-2.5">
+                  <div className="flex shrink-0 flex-wrap items-center gap-1 pt-0.5">
+                    <span className="tabular-nums rounded-md bg-amber-900/10 px-2 py-0.5 text-[11px] font-bold text-amber-800 dark:bg-white/10 dark:text-amber-300">
+                      {formatWebOrder(slot.item.order)}
+                    </span>
+                    <span className="tabular-nums rounded-md border border-stone-300/70 bg-stone-100/75 px-1.5 py-0.5 text-[10px] font-medium text-stone-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-stone-400">
+                      Agenda {getAgendaNumber(slot.item)}
+                    </span>
+                  </div>
 
-                  <h3 className="text-sm font-bold leading-snug text-stone-900 dark:text-stone-50 sm:text-[15px]">
+                  <h3 className="min-w-0 flex-1 break-words text-sm font-bold leading-snug text-stone-900 dark:text-stone-50 sm:text-[15px]">
                     {displayTitle}
                   </h3>
                 </div>

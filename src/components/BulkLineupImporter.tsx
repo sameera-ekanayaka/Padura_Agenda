@@ -107,7 +107,7 @@ export function BulkLineupImporter({
 
   const updateDraftField = (
     id: string,
-    field: "title" | "plannedTime",
+    field: "title" | "plannedTime" | "agendaNumber",
     value: string
   ) => {
     setDrafts((prev) =>
@@ -255,11 +255,21 @@ export function BulkLineupImporter({
             {drafts.map((draft, idx) => (
               <div
                 key={draft.id}
-                className="flex items-center gap-2 px-2.5 py-1.5"
+                className="flex items-center gap-1.5 px-2.5 py-1.5"
               >
                 <span className="tabular-nums w-8 shrink-0 text-center text-xs font-bold text-amber-800 dark:text-amber-300">
                   #{String(idx + 1).padStart(2, "0")}
                 </span>
+                <input
+                  type="text"
+                  aria-label="Agenda Ref Number"
+                  title="Permanent Agenda Ref #"
+                  value={draft.agendaNumber}
+                  onChange={(e) =>
+                    updateDraftField(draft.id, "agendaNumber", e.target.value)
+                  }
+                  className="tabular-nums min-h-[34px] w-12 shrink-0 rounded-lg border border-amber-900/15 bg-white/70 px-1.5 text-center text-xs font-semibold text-stone-700 outline-none focus:border-amber-500 dark:border-white/10 dark:bg-black/40 dark:text-stone-300"
+                />
                 <input
                   type="text"
                   value={draft.title}
