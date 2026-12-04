@@ -9,7 +9,7 @@ export const LOCALE_STORAGE_KEY = "padura2026_locale_v1";
 export const THEME_STORAGE_KEY = "padura2026_theme_v1";
 
 export const DEFAULT_EVENT_DATE_ISO =
-  process.env.NEXT_PUBLIC_EVENT_DATE_ISO || "2026-12-04T18:00:00+05:30";
+  process.env.NEXT_PUBLIC_EVENT_DATE_ISO || "2026-12-10T18:00:00+05:30";
 
 export const DEFAULT_REHEARSAL_DATE_ISO =
   process.env.NEXT_PUBLIC_REHEARSAL_DATE_ISO || "2026-12-02T15:00:00+05:30";
